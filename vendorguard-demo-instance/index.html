@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VendorGuard RIA — Pine Advisor Solutions</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F6F2;--surface:#FFF;--surf2:#F0EFE9;--border:#E2E0D8;--border2:#C8C6BC;--border3:#AEACA4;
+  --text:#1A1917;--text2:#6B6960;--text3:#9B9A94;
+  --green:#1B6B45;--gbg:#E8F4EE;--gtext:#27500A;
+  --amber:#7A4D0A;--abg:#FDF3E3;--atext:#633806;
+  --red:#8B2020;--rbg:#FAEAEA;--rtext:#791F1F;
+  --blue:#1A4A7A;--bbg:#E8F0FA;--btext:#0C447C;
+  --purple:#534AB7;--pbg:#EEEDFE;--ptext:#26215C;
+  --r:10px;--rs:6px;--f:'DM Sans',sans-serif;--m:'DM Mono',monospace
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ── AUTH SCREEN */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:40px;width:min(420px,100%)}
+.auth-logo{font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--text);margin-bottom:4px}
+.auth-sub{font-size:12px;color:var(--text3);font-family:var(--m);letter-spacing:.05em;text-transform:uppercase;margin-bottom:32px}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:24px}
+.auth-tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s}
+.auth-tab.on{color:var(--text);border-bottom-color:var(--text)}
+.auth-err{background:var(--rbg);border:1px solid #e8b4b4;border-radius:var(--rs);padding:10px 12px;font-size:12px;color:var(--red);margin-bottom:14px;display:none}
+.auth-info{background:var(--gbg);border:1px solid #b8ddc8;border-radius:var(--rs);padding:10px 12px;font-size:12px;color:var(--gtext);margin-bottom:14px;display:none}
+
+/* ── APP LAYOUT */
+.app{display:flex;min-height:calc(100vh - 37px)}
+.sb{width:224px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sb-logo{padding:18px 20px 14px;border-bottom:1px solid var(--border)}
+.logo-name{font-size:15px;font-weight:600;letter-spacing:-.02em}
+.logo-sub{font-size:10px;color:var(--text3);font-family:var(--m);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.sb-nav{padding:10px;flex:1}
+.nav-sec{font-size:10px;font-family:var(--m);color:var(--text3);letter-spacing:.08em;text-transform:uppercase;padding:8px 10px 4px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rs);cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;transition:all .12s;margin-bottom:1px;user-select:none}
+.ni:hover{background:var(--surf2);color:var(--text)}
+.ni.on{background:var(--text);color:#fff}
+.ni-ico{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.ni.on .ni-ico{opacity:1}
+.nb{margin-left:auto;background:var(--rbg);color:var(--red);font-size:10px;font-family:var(--m);padding:1px 6px;border-radius:20px;font-weight:500}
+.ni.on .nb{background:rgba(255,255,255,.2);color:#fff}
+.sb-user{padding:12px 16px;border-top:1px solid var(--border)}
+.sb-user-name{font-size:12px;font-weight:500;color:var(--text)}
+.sb-user-role{font-size:10px;font-family:var(--m);color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-top:1px}
+.sb-signout{font-size:11px;color:var(--text3);cursor:pointer;margin-top:6px;display:inline-block}
+.sb-signout:hover{color:var(--red)}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{padding:16px 28px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;gap:12px;flex-wrap:wrap}
+.tb-title{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tb-sub{font-size:12px;color:var(--text3);margin-top:1px}
+.content{padding:24px 28px;flex:1}
+
+/* ── BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--rs);font-family:var(--f);font-size:13px;font-weight:500;cursor:pointer;transition:all .12s;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.btn:hover{background:var(--surf2);border-color:var(--border2)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-dk{background:var(--text);color:#fff;border-color:var(--text)}
+.btn-dk:hover{background:#2c2c2a}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-rd{background:var(--rbg);color:var(--red);border-color:#e8b4b4}
+.btn-rd:hover{background:#f5d0d0}
+.btn-grn{background:var(--gbg);color:var(--gtext);border-color:#b8ddc8}
+.btn-grn:hover{background:#d4ecde}
+
+/* ── CARDS & GRID */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.metric{background:var(--surf2);border-radius:var(--rs);padding:14px 16px}
+.m-lbl{font-size:11px;font-family:var(--m);color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px}
+.m-val{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.m-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* ── BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;font-family:var(--m);white-space:nowrap}
+.b-g{background:var(--gbg);color:var(--gtext)}
+.b-a{background:var(--abg);color:var(--atext)}
+.b-r{background:var(--rbg);color:var(--rtext)}
+.b-b{background:var(--bbg);color:var(--btext)}
+.b-p{background:var(--pbg);color:var(--ptext)}
+.b-gr{background:var(--surf2);color:var(--text2)}
+
+/* ── TABLES */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{font-size:10px;font-family:var(--m);color:var(--text3);letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg)}
+
+/* ── FORMS */
+.fg{margin-bottom:13px}
+.fl{font-size:11px;font-family:var(--m);color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px;display:block}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--rs);font-family:var(--f);font-size:13px;background:var(--surface);color:var(--text);outline:none;transition:border-color .12s}
+input:focus,select:focus,textarea:focus{border-color:var(--border2)}
+textarea{resize:vertical;min-height:80px}
+
+/* ── MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--r);width:min(680px,100%);box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.modal-hdr{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-title{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.modal-x{width:28px;height:28px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text2);line-height:1}
+.modal-x:hover{background:var(--surf2)}
+.modal-body{padding:22px}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.sec-div{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;font-family:var(--m);padding:12px 0 8px;border-top:1px solid var(--border);margin-top:6px}
+
+/* ── MISC */
+.tl-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.pr-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pr-lbl{width:100px;font-size:11px;font-family:var(--m);color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-bg{flex:1;height:5px;background:var(--surf2);border-radius:3px;overflow:hidden}
+.pr-fill{height:100%;border-radius:3px}
+.pr-val{width:28px;text-align:right;font-size:11px;font-family:var(--m);color:var(--text3)}
+.ai-panel{background:var(--surf2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.ai-hdr{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--surface)}
+.ai-title{font-size:12px;font-weight:600;font-family:var(--m);color:var(--text)}
+.ai-body{padding:16px;font-size:13px;line-height:1.75;color:var(--text);white-space:pre-wrap;min-height:80px}
+.loading{display:flex;align-items:center;gap:8px;color:var(--text3);font-size:12px}
+.dots span{animation:blink 1.2s infinite;display:inline-block}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.15}40%{opacity:1}}
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-title{font-size:14px;font-weight:500;color:var(--text2);margin-bottom:4px}
+hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+.mono{font-family:var(--m)}
+.text-sm{font-size:12px}.text-xs{font-size:11px}.text-muted{color:var(--text3)}.fw5{font-weight:500}
+.flex{display:flex}.gap8{gap:8px}.gap12{gap:12px}.aic{align-items:center}.wrap{flex-wrap:wrap}
+.sh-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:2px}
+.con-row{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
+.con-row:last-child{border-bottom:none}
+.con-lbl{color:var(--text3);width:70px;flex-shrink:0;font-family:var(--m);font-size:11px;padding-top:1px}
+.role-badge-admin{background:var(--pbg);color:var(--ptext)}
+.role-badge-reviewer{background:var(--bbg);color:var(--btext)}
+.role-badge-readonly{background:var(--surf2);color:var(--text2)}
+.stage-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:var(--rs);font-size:11px;font-family:var(--m);border:1px solid var(--border)}
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r);padding:28px;text-align:center;cursor:pointer;transition:all .15s;color:var(--text3)}
+.upload-zone:hover{border-color:var(--border2);background:var(--surf2);color:var(--text2)}
+
+/* ── CHECKLIST */
+.checklist-item{display:flex;gap:12px;padding:16px;border:1px solid var(--border);border-radius:var(--rs);margin-bottom:10px;background:var(--surface);transition:all .15s}
+.checklist-item.done{background:var(--gbg);border-color:#b8ddc8}
+.checklist-item.done .cl-title{color:var(--green);text-decoration:line-through;opacity:.6}
+.cl-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;border:2px solid var(--border);background:var(--surf2)}
+.checklist-item.done .cl-icon{background:var(--gbg);border-color:var(--green);color:var(--green)}
+.cl-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.cl-desc{font-size:12px;color:var(--text3)}
+
+/* ── WORKFLOW STAGES */
+.stages-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.stage-card{border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px}
+.stage-label{font-size:10px;font-family:var(--m);color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.stage-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px}
+.stage-status{font-size:11px;color:var(--text3)}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+@media(max-width:900px){.sb{width:190px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:18px 16px}.topbar{padding:14px 16px}}
+
+@media print {
+  .sb, .topbar, .topbar-actions, #topbar-actions, .btn, button, select, textarea, input { display: none !important; }
+  .main { display: block !important; }
+  .content { padding: 0 !important; }
+  #view-scorecard { display: block !important; }
+  .pdf-report { display: block !important; }
+  body { background: white !important; font-size: 12px; }
+  .pdf-header { border-bottom: 3px solid #1E3A5F; padding-bottom: 16px; margin-bottom: 24px; }
+  .pdf-section { margin-bottom: 20px; }
+  .pdf-section-title { font-size: 13px; font-weight: 600; color: #1E3A5F; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 10px; }
+  .ai-body { white-space: pre-wrap; font-size: 11px; line-height: 1.6; }
+  .pdf-meta-table td { padding: 4px 8px; font-size: 11px; border-bottom: 1px solid #eee; }
+  .pdf-meta-table td:first-child { color: #666; width: 140px; }
+}
+.pdf-report { display: none; }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ AUTH SCREEN ══════════════════════ -->
+<div id="auth-screen" class="auth-wrap" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">VendorGuard RIA</div>
+    <div class="auth-sub">Pine Advisor Solutions</div>
+    <div class="auth-err" id="auth-err"></div>
+    <div class="auth-info" id="auth-info"></div>
+    <div id="magic-form">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6">
+        Enter your Pine Advisor Solutions email address and we'll send you a secure sign-in link. No password needed.
+      </p>
+      <div class="fg">
+        <label class="fl">Email address</label>
+        <input type="email" id="magic-email" placeholder="you@pineadvisorsolutions.com" autocomplete="email"
+          onkeydown="if(event.key==='Enter')sendMagicLink()">
+      </div>
+      <button class="btn btn-dk" style="width:100%;margin-top:4px" id="magic-btn" onclick="sendMagicLink()">
+        Send sign-in link
+      </button>
+    </div>
+    <div id="magic-sent" style="display:none;text-align:center;padding:8px 0">
+      <div style="font-size:36px;margin-bottom:14px">&#128236;</div>
+      <div style="font-size:14px;font-weight:500;margin-bottom:8px">Check your email</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:20px">
+        We sent a sign-in link to<br><strong id="magic-sent-email"></strong>.<br><br>
+        Click the link in that email to access VendorGuard RIA.<br>
+        <span style="font-size:12px;color:var(--text3)">The link expires in 1 hour. Check your spam folder if you don't see it.</span>
+      </div>
+      <button class="btn btn-sm" onclick="resetMagicForm()">Use a different email</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ APP ══════════════════════ -->
+<div id="demo-banner" style="background:#1E3A5F;color:#fff;text-align:center;padding:8px 16px;font-size:12px;font-family:'DM Mono',monospace;letter-spacing:.04em;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:16px">
+  <span>🔍 DEMO MODE — Pine Advisor Solutions VendorGuard RIA &nbsp;·&nbsp; Sample data only &nbsp;·&nbsp; All AI features active</span>
+  <span style="background:rgba(255,255,255,.15);padding:3px 10px;border-radius:20px;font-size:11px">Read-only view</span>
+</div>
+<div id="app-screen" class="app">
+  <aside class="sb">
+    <div class="sb-logo">
+      <div class="logo-name">VendorGuard RIA</div>
+      <div class="logo-sub">Pine Advisor Solutions</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-sec">Overview</div>
+      <div class="ni on" id="nav-dashboard" onclick="showView('dashboard',this)">
+        <svg class="ni-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+        Dashboard<span class="nb" id="nb-count" style="display:none"></span>
+      </div>
+      <div class="ni" id="nav-myqueue" onclick="showView('myqueue',this)">
+        <svg class="ni-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+        My queue<span class="nb" id="nb-queue" style="display:none"></span>
+      </div>
+      <div class="nav-sec">Registry</div>
+      <div class="ni" id="nav-vendors" onclick="showView('vendors',this)">
+        <svg class="ni-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h12v2H2zM3 5h10l-1 8H4z"/></svg>
+        All vendors
+      </div>
+      <div class="nav-sec">Workflows</div>
+      <div class="ni" id="nav-intake" onclick="showView('intake',this)">
+        <svg class="ni-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h7l3 3v9H3z"/><path d="M10 2v3h3M5 8h6M5 11h4"/></svg>
+        Questionnaire
+      </div>
+      <div class="ni" id="nav-documents" onclick="showView('documents',this)">
+        <svg class="ni-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v10M4 7l4 4 4-4"/><path d="M2 13h12"/></svg>
+        Document review
+      </div>
+      <div class="nav-sec">Reports</div>
+      <div class="ni" id="nav-scorecard" onclick="showView('scorecard',this)">
+        <svg class="ni-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l4-4 3 3 5-7"/></svg>
+        AI report
+      </div>
+      <div class="ni" id="nav-archive" onclick="showView('archive',this)">
+        <svg class="ni-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12v2H2zM3 6h10l-1 8H4z"/><path d="M6 9h4"/></svg>
+        Cycle archive
+      </div>
+      <div class="nav-sec" id="admin-section" style="display:none">Admin</div>
+      <div class="ni" id="nav-scoring" onclick="showView('scoring',this)" style="display:none">
+        <svg class="ni-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14V6l4-4h8v12H2z"/><path d="M6 2v4H2M5 9h6M5 12h4"/></svg>
+        Scoring rules
+      </div>
+      <div class="ni" id="nav-admin" onclick="showView('admin',this)" style="display:none">
+        <svg class="ni-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4"/></svg>
+        Users & admin
+      </div>
+    </nav>
+    <div class="sb-user">
+      <div class="sb-user-name" id="sb-user-name">—</div>
+      <div class="sb-user-role" id="sb-user-role">—</div>
+      <span class="sb-signout" onclick="doSignout()" style="cursor:pointer;text-decoration:underline;color:var(--text3)">Sign out</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar" id="topbar">
+      <div>
+        <div class="tb-title" id="tb-title">Dashboard</div>
+        <div class="tb-sub" id="tb-sub">Pine Advisor Solutions — VDD Program</div>
+      </div>
+      <div class="flex gap8 wrap aic" id="topbar-actions">
+        <div id="year-pills"></div>
+        <button class="btn btn-sm" onclick="openImportModal()" id="import-btn">Import Excel</button>
+        <button class="btn btn-sm" onclick="openAddModal()" id="add-btn">+ Add vendor</button>
+        <button class="btn btn-dk btn-sm" id="new-cycle-btn" onclick="openNewCycleModal()" style="display:none">New cycle</button>
+      </div>
+    </div>
+    <div class="content">
+      <div id="view-dashboard"></div>
+      <div id="view-myqueue" style="display:none"></div>
+      <div id="view-vendors" style="display:none"></div>
+      <div id="view-intake" style="display:none"></div>
+      <div id="view-documents" style="display:none"></div>
+      <div id="view-scorecard" style="display:none"></div>
+      <div id="view-archive" style="display:none"></div>
+      <div id="view-scoring" style="display:none"></div>
+      <div id="view-admin" style="display:none"></div>
+      <div id="view-detail" style="display:none"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════ ADD / EDIT VENDOR MODAL ══════ -->
+<div class="modal-overlay" id="vendor-modal">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-title" id="v-modal-title">Add vendor</div><button class="modal-x" onclick="closeModal('vendor-modal')">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="v-edit-id">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fg" style="grid-column:1/-1"><label class="fl">Vendor name *</label><input type="text" id="v-name" placeholder="e.g. SS&C Technologies"></div>
+        <div class="fg"><label class="fl">Category</label>
+          <select id="v-cat"><option value="">Select category</option>
+            <option>Auditor</option><option>Custodian</option><option>Administrator</option>
+            <option>IT Service Provider</option><option>Electronic Comms Review</option>
+            <option>IT System</option><option>Compliance Management System</option>
+            <option>OMS / PMS</option><option>Prime Broker</option><option>Proxy Voting</option><option>Other</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Materials due by</label><input type="text" id="v-due" placeholder="e.g. Aug 1, 2025"></div>
+        <div class="fg" style="grid-column:1/-1"><label class="fl">Vendor services</label><input type="text" id="v-services" placeholder="e.g. Fund administration, NAV calculation"></div>
+        <div class="fg" style="grid-column:1/-1"><label class="fl">Applicable clients</label><input type="text" id="v-clients" placeholder="e.g. Fund A, Fund B"></div>
+      </div>
+      <div class="sec-div">Vendor contact</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fg"><label class="fl">Contact name</label><input type="text" id="v-cname" placeholder="Jane Smith"></div>
+        <div class="fg"><label class="fl">Title</label><input type="text" id="v-ctitle" placeholder="CCO"></div>
+        <div class="fg"><label class="fl">Email</label><input type="text" id="v-cemail" placeholder="jsmith@vendor.com"></div>
+        <div class="fg"><label class="fl">Phone</label><input type="text" id="v-cphone" placeholder="+1 (555) 000-0000"></div>
+      </div>
+      <div class="sec-div">Status & scoring</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div class="fg"><label class="fl">Materials received</label>
+          <select id="v-received"><option value="">Unknown</option><option>Yes</option><option>No</option><option>Partial</option><option>Insufficient Materials</option><option>N/A</option></select>
+        </div>
+        <div class="fg"><label class="fl">DD status</label>
+          <select id="v-ddstatus"><option value="">Unknown</option><option>Completed</option><option>In progress</option><option>Not started</option><option>N/A</option></select>
+        </div>
+        <div class="fg"><label class="fl">Risk tier</label>
+          <select id="v-tier"><option value="">Unscored</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+        </div>
+        <div class="fg"><label class="fl">Risk score (0–100)</label><input type="number" id="v-score" min="0" max="100" placeholder="e.g. 78"></div>
+        <div class="fg"><label class="fl">Reviewed by</label><input type="text" id="v-reviewer" placeholder="Your name"></div>
+      </div>
+      <div class="sec-div">Workflow assignment</div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+        <div class="fg"><label class="fl">Doc collection — assignee</label><select id="v-w-collect"><option value="">Unassigned</option></select></div>
+        <div class="fg"><label class="fl">DD review — assignee</label><select id="v-w-review"><option value="">Unassigned</option></select></div>
+        <div class="fg"><label class="fl">Final approval — assignee</label><select id="v-w-approve"><option value="">Unassigned</option></select></div>
+        <div class="fg"><label class="fl">Collection due date</label><input type="text" id="v-w-collect-due" placeholder="e.g. Jul 15, 2025"></div>
+        <div class="fg"><label class="fl">Review due date</label><input type="text" id="v-w-review-due" placeholder="e.g. Aug 1, 2025"></div>
+        <div class="fg"><label class="fl">Approval due date</label><input type="text" id="v-w-approve-due" placeholder="e.g. Aug 15, 2025"></div>
+      </div>
+      <div class="sec-div">Notes</div>
+      <div class="fg"><textarea id="v-notes" placeholder="Follow-up notes, outstanding items, comments..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('vendor-modal')">Cancel</button>
+      <button class="btn btn-dk" onclick="saveVendor()">Save vendor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ DELETE MODAL ══════ -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hdr"><div class="modal-title">Delete vendor</div><button class="modal-x" onclick="closeModal('delete-modal')">×</button></div>
+    <div class="modal-body"><p class="text-sm" style="color:var(--text2)">Remove <strong id="del-name"></strong> from this cycle? This cannot be undone.</p></div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('delete-modal')">Cancel</button><button class="btn btn-rd" onclick="confirmDelete()">Delete</button></div>
+  </div>
+</div>
+
+<!-- ══════ NEW CYCLE MODAL ══════ -->
+<div class="modal-overlay" id="cycle-modal">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-hdr"><div class="modal-title">Start new VDD cycle</div><button class="modal-x" onclick="closeModal('cycle-modal')">×</button></div>
+    <div class="modal-body">
+      <p class="text-sm" style="color:var(--text2);margin-bottom:14px">This archives the current cycle (keeping it fully viewable) and starts a fresh one. All vendor records carry over with score history intact — status fields reset for new materials collection.</p>
+      <div class="fg"><label class="fl">New cycle year</label><input type="number" id="new-cycle-year" placeholder="2026"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('cycle-modal')">Cancel</button><button class="btn btn-dk" onclick="startNewCycle()">Archive &amp; start new cycle</button></div>
+  </div>
+</div>
+
+<!-- ══════ EXCEL IMPORT MODAL ══════ -->
+<div class="modal-overlay" id="import-modal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-hdr"><div class="modal-title">Import vendors from Excel</div><button class="modal-x" onclick="closeModal('import-modal')">×</button></div>
+    <div class="modal-body">
+      <div style="background:var(--surf2);border-radius:var(--rs);padding:12px 14px;font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.7">
+        Your Excel file must have these columns in order:<br>
+        <strong style="font-family:var(--m);color:var(--text)">Vendor Name &nbsp;·&nbsp; Contact &nbsp;·&nbsp; Applicable Client(s) &nbsp;·&nbsp; Vendor Services &nbsp;·&nbsp; Notes</strong><br>
+        Row 1 = headers. All other rows imported as vendors. Category defaults to "Other" — edit after import.
+      </div>
+      <div class="upload-zone" onclick="document.getElementById('import-file').click()" ondragover="event.preventDefault()" ondrop="handleImportDrop(event)">
+        <div style="font-size:24px;margin-bottom:6px">⬆</div>
+        <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:3px">Drop Excel file here or click to browse</div>
+        <div class="text-xs text-muted font-mono">.xlsx or .xls</div>
+      </div>
+      <input type="file" id="import-file" style="display:none" accept=".xlsx,.xls" onchange="handleImportFile(event)">
+      <div id="import-preview" style="display:none;margin-top:16px">
+        <div id="import-summary" style="font-size:13px;font-weight:500;margin-bottom:10px"></div>
+        <div style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--rs)">
+          <table><thead><tr>
+            <th>Vendor name</th><th>Contact</th><th>Services</th><th>Notes</th>
+          </tr></thead><tbody id="import-rows"></tbody></table>
+        </div>
+        <div id="import-warnings" style="margin-top:8px;font-size:12px;color:var(--amber)"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('import-modal')">Cancel</button>
+      <button class="btn btn-dk" id="import-confirm-btn" style="display:none" onclick="confirmImport()">Import vendors</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// SUPABASE INIT
+// ══════════════════════════════════════════════════════════
+
+// ══════════════════════════════════════════════════════════
+// APP STATE
+// ══════════════════════════════════════════════════════════
+let G = {
+  user: null,
+  profile: null,
+  vendors: [],
+  cycles: [],
+  activeCycle: null,
+  users: [],
+  rulesets: {},
+  currentView: 'dashboard',
+  filterCat: '',
+  filterSearch: '',
+  selectedIds: new Set(),
+  pendingDeleteId: null,
+  editVendorId: null,
+  detailVendorId: null,
+  importRows: [],
+  qAnswers: {},
+  aiOutputs: {},
+  qVendor: '',
+  vendorQResponses: {},
+  scorecardVendor: null,
+  reportMode: 'single',
+  reportClient: '',
+  reportDocContent: '',
+  reportCtx: '',
+  vendorDocs: [],
+  activeDocVendorId: null,
+  selectedDocContent: '',
+  viewingDocId: null,
+  docVendor: '',
+};
+
+
+// ══════════════════════════════════════════════════════════
+// DEMO MODE
+// ══════════════════════════════════════════════════════════
+const DEMO_MODE = true;
+const DEMO_VENDORS_RAW = [{"id": "d1000000-0000-0000-0000-000000000001", "name": "SS&C Technologies", "category": "Administrator", "contact_name": "Jennifer Walsh", "contact_title": "Chief Compliance Officer", "contact_email": "jwalsh@ssctech.com", "contact_phone": "+1 (860) 298-4500", "applicable_clients": "Ballast Fund LP, Meridian Growth Fund", "vendor_services": "Fund administration, NAV calculation, investor reporting, transfer agency", "materials_received": "Yes", "dd_status": "Completed", "risk_tier": "Low", "risk_score": 82, "notes": "Long-standing relationship. SOC 2 Type II received and reviewed. No material findings.", "collection_assignee": "Sarah Johnson", "collection_status": "completed", "collection_due": "March 15, 2025", "review_assignee": "Justin Long", "review_status": "completed", "review_due": "March 31, 2025", "approval_assignee": "Justin Long", "approval_status": "completed", "approval_due": "April 15, 2025", "cycle_id": "c1000000-0000-0000-0000-000000000001", "cycle_year": 2025, "cycle_archived": false}, {"id": "d1000000-0000-0000-0000-000000000002", "name": "Broadridge Financial Solutions", "category": "IT Service Provider", "contact_name": "Robert Kim", "contact_title": "VP Client Services", "contact_email": "rkim@broadridge.com", "contact_phone": "+1 (516) 472-5400", "applicable_clients": "All clients", "vendor_services": "Proxy voting, shareholder communications, regulatory reporting, data analytics", "materials_received": "Partial", "dd_status": "In progress", "risk_tier": "High", "risk_score": 68, "notes": "Sub-vendor oversight program not yet documented. Pen test report requested but not received.", "collection_assignee": "Sarah Johnson", "collection_status": "completed", "collection_due": "March 31, 2025", "review_assignee": "Justin Long", "review_status": "in_progress", "review_due": "April 15, 2025", "approval_assignee": "Justin Long", "approval_status": "pending", "approval_due": "April 30, 2025", "cycle_id": "c1000000-0000-0000-0000-000000000001", "cycle_year": 2025, "cycle_archived": false}, {"id": "d1000000-0000-0000-0000-000000000003", "name": "Charles Schwab Advisor Services", "category": "Custodian", "contact_name": "Patricia Moore", "contact_title": "Director, RIA Services", "contact_email": "patricia.moore@schwab.com", "contact_phone": "+1 (800) 515-2157", "applicable_clients": "All clients", "vendor_services": "Custody, trade execution, clearing, settlement, reporting", "materials_received": "Yes", "dd_status": "Completed", "risk_tier": "Medium", "risk_score": 74, "notes": "SOC 1 Type II received. Cyber insurance certificate current. BCP tested Q4 2024.", "collection_assignee": "Mike Chen", "collection_status": "completed", "collection_due": "March 15, 2025", "review_assignee": "Sarah Johnson", "review_status": "completed", "review_due": "March 31, 2025", "approval_assignee": "Justin Long", "approval_status": "completed", "approval_due": "April 15, 2025", "cycle_id": "c1000000-0000-0000-0000-000000000001", "cycle_year": 2025, "cycle_archived": false}, {"id": "d1000000-0000-0000-0000-000000000004", "name": "Deloitte & Touche LLP", "category": "Auditor", "contact_name": "Thomas Brennan", "contact_title": "Engagement Partner", "contact_email": "tbrennan@deloitte.com", "contact_phone": "+1 (212) 436-2000", "applicable_clients": "Ballast Fund LP", "vendor_services": "Annual audit, tax preparation, regulatory filings", "materials_received": "No", "dd_status": "Not started", "risk_tier": "", "risk_score": null, "notes": "Initial outreach sent April 8, 2025. Awaiting response.", "collection_assignee": "Sarah Johnson", "collection_status": "in_progress", "collection_due": "April 30, 2025", "review_assignee": "", "review_status": "pending", "review_due": "", "approval_assignee": "", "approval_status": "pending", "approval_due": "", "cycle_id": "c1000000-0000-0000-0000-000000000001", "cycle_year": 2025, "cycle_archived": false}, {"id": "d1000000-0000-0000-0000-000000000005", "name": "Smarsh Inc.", "category": "Electronic Comms Review", "contact_name": "Amanda Torres", "contact_title": "Enterprise Account Manager", "contact_email": "atorres@smarsh.com", "contact_phone": "+1 (866) 762-7741", "applicable_clients": "All clients", "vendor_services": "Electronic communications archiving, FINRA/SEC compliance monitoring", "materials_received": "Yes", "dd_status": "In progress", "risk_tier": "Critical", "risk_score": 44, "notes": "CRITICAL: No SOC 2 report available. Vendor stores all client communications. Escalated to management.", "collection_assignee": "Justin Long", "collection_status": "completed", "collection_due": "March 15, 2025", "review_assignee": "Justin Long", "review_status": "in_progress", "review_due": "April 15, 2025", "approval_assignee": "Justin Long", "approval_status": "pending", "approval_due": "April 30, 2025", "cycle_id": "c1000000-0000-0000-0000-000000000001", "cycle_year": 2025, "cycle_archived": false}, {"id": "d1000000-0000-0000-0000-000000000006", "name": "Advent Software (SS&C Advent)", "category": "OMS / PMS", "contact_name": "David Park", "contact_title": "Client Success Manager", "contact_email": "dpark@advent.com", "contact_phone": "+1 (415) 543-7696", "applicable_clients": "All clients", "vendor_services": "Portfolio management, order management, performance reporting, client billing", "materials_received": "Yes", "dd_status": "Completed", "risk_tier": "Medium", "risk_score": 71, "notes": "SOC 2 Type II received. MFA enforced. Pen test completed Q3 2024.", "collection_assignee": "Mike Chen", "collection_status": "completed", "collection_due": "March 15, 2025", "review_assignee": "Mike Chen", "review_status": "completed", "review_due": "March 31, 2025", "approval_assignee": "Justin Long", "approval_status": "completed", "approval_due": "April 15, 2025", "cycle_id": "c1000000-0000-0000-0000-000000000001", "cycle_year": 2025, "cycle_archived": false}, {"id": "d1000000-0000-0000-0000-000000000007", "name": "Riskalyze (Nitrogen)", "category": "IT System", "contact_name": "Christina Hall", "contact_title": "Enterprise Sales Director", "contact_email": "chall@riskalyze.com", "contact_phone": "+1 (530) 345-6789", "applicable_clients": "Meridian Growth Fund", "vendor_services": "Risk tolerance assessment, proposal generation, compliance questionnaires", "materials_received": "Yes", "dd_status": "Completed", "risk_tier": "Low", "risk_score": 79, "notes": "Limited PII exposure. SOC 2 Type II in place. No material findings.", "collection_assignee": "Sarah Johnson", "collection_status": "completed", "collection_due": "March 15, 2025", "review_assignee": "Sarah Johnson", "review_status": "completed", "review_due": "March 31, 2025", "approval_assignee": "Justin Long", "approval_status": "completed", "approval_due": "April 15, 2025", "cycle_id": "c1000000-0000-0000-0000-000000000001", "cycle_year": 2025, "cycle_archived": false}, {"id": "d1000000-0000-0000-0000-000000000008", "name": "Orion Portfolio Solutions", "category": "Compliance Management System", "contact_name": "Mark Stevens", "contact_title": "RIA Solutions Director", "contact_email": "mstevens@orion.com", "contact_phone": "+1 (888) 449-7421", "applicable_clients": "All clients", "vendor_services": "Compliance monitoring, trade surveillance, regulatory reporting, client portal", "materials_received": "Yes", "dd_status": "In progress", "risk_tier": "High", "risk_score": 63, "notes": "Handles sensitive trading data. SOC 2 received. Subprocessor list incomplete.", "collection_assignee": "Mike Chen", "collection_status": "completed", "collection_due": "March 31, 2025", "review_assignee": "Justin Long", "review_status": "in_progress", "review_due": "April 15, 2025", "approval_assignee": "", "approval_status": "pending", "approval_due": "", "cycle_id": "c1000000-0000-0000-0000-000000000001", "cycle_year": 2025, "cycle_archived": false}];
+const DEMO_USERS_RAW = [{"id": "u1", "email": "jlong@pineadvisorsolutions.com", "full_name": "Justin Long", "role": "admin", "active": true}, {"id": "u2", "email": "sjohnson@pineadvisorsolutions.com", "full_name": "Sarah Johnson", "role": "reviewer", "active": true}, {"id": "u3", "email": "mchen@pineadvisorsolutions.com", "full_name": "Mike Chen", "role": "reviewer", "active": true}, {"id": "u4", "email": "adavis@pineadvisorsolutions.com", "full_name": "Amy Davis", "role": "readonly", "active": true}];
+const DEMO_Q_RAW = {"d1000000-0000-0000-0000-000000000001": {"legal": "No", "wb": "Yes", "coe": "Yes, attached", "org": "No", "soc": "SOC 2 Type II", "ctrl": "No weaknesses", "pii": "Yes", "cyber": "Yes, attached", "breach": "No", "pen": "Yes, within 12 months", "bcp": "Yes, tested within 12 months", "patch": "Monthly or more frequent", "access": "Yes, both controls in place", "mfa": "Yes, all systems", "ai": "No", "sub": "Yes, with formal oversight program", "docs": "Yes", "lastdd": "Within 12 months"}, "d1000000-0000-0000-0000-000000000002": {"legal": "No", "wb": "Yes", "coe": "Yes, attached", "org": "No", "soc": "SOC 2 Type II", "ctrl": "No weaknesses", "pii": "Yes", "cyber": "Yes, attached", "breach": "No", "pen": "Yes, within 12 months", "bcp": "Yes, tested within 12 months", "patch": "Monthly or more frequent", "access": "Yes, both controls in place", "mfa": "Yes, all systems", "ai": "Yes, without formal governance", "sub": "Yes, limited oversight", "docs": "Yes", "lastdd": "Within 12 months"}, "d1000000-0000-0000-0000-000000000005": {"legal": "No", "wb": "Yes", "coe": "Yes, attached", "org": "No", "soc": "No", "ctrl": "Minor \u2014 remediated", "pii": "Yes", "cyber": "Yes, attached", "breach": "No", "pen": "Yes, 12\u201324 months ago", "bcp": "Yes, untested", "patch": "Quarterly", "access": "Partial \u2014 one control only", "mfa": "Yes, some systems", "ai": "No", "sub": "Yes, with formal oversight program", "docs": "Yes", "lastdd": "1\u20132 years ago"}};
+const DEMO_RULESETS_RAW = {"Administrator": {"compliance_legal": 20, "operational_risk": 25, "information_security": 20, "privacy_access": 20, "third_party_oversight": 10, "documentation": 5}, "IT Service Provider": {"compliance_legal": 15, "operational_risk": 20, "information_security": 35, "privacy_access": 20, "third_party_oversight": 5, "documentation": 5}, "Custodian": {"compliance_legal": 20, "operational_risk": 20, "information_security": 25, "privacy_access": 20, "third_party_oversight": 10, "documentation": 5}, "Auditor": {"compliance_legal": 30, "operational_risk": 20, "information_security": 15, "privacy_access": 15, "third_party_oversight": 15, "documentation": 5}, "Electronic Comms Review": {"compliance_legal": 20, "operational_risk": 20, "information_security": 25, "privacy_access": 20, "third_party_oversight": 10, "documentation": 5}, "OMS / PMS": {"compliance_legal": 20, "operational_risk": 20, "information_security": 25, "privacy_access": 20, "third_party_oversight": 10, "documentation": 5}, "IT System": {"compliance_legal": 15, "operational_risk": 20, "information_security": 35, "privacy_access": 20, "third_party_oversight": 5, "documentation": 5}, "Compliance Management System": {"compliance_legal": 25, "operational_risk": 20, "information_security": 20, "privacy_access": 20, "third_party_oversight": 10, "documentation": 5}, "Other": {"compliance_legal": 20, "operational_risk": 20, "information_security": 25, "privacy_access": 20, "third_party_oversight": 10, "documentation": 5}};
+const DEMO_CYCLE = {id:'c1000000-0000-0000-0000-000000000001',year:2025,archived:false};
+const DEMO_PROFILE = {id:'u1',email:'jlong@pineadvisorsolutions.com',full_name:'Justin Long',role:'admin',active:true};
+const DEMO_DOCS = {
+  'd1000000-0000-0000-0000-000000000001': [
+    {id:'doc1',document_type:'SOC 2 Type II Report',filename:'SSC_SOC2_2024.pdf',content_text:'SS&C SOC 2 Type II report for period ending December 31, 2024. Unqualified opinion issued by PricewaterhouseCoopers LLP. Controls tested include availability, confidentiality, and security.',ai_analysis:'PASS: Unqualified opinion confirmed. Period Dec 31, 2024 (12 months). No material exceptions noted.',uploaded_by_name:'Justin Long',uploaded_at:'2025-03-20T14:30:00Z'},
+    {id:'doc2',document_type:'Cyber Insurance Certificate',filename:'SSC_CyberIns_2025.pdf',content_text:'Cyber liability insurance certificate. Coverage: $10M. Policy period: Jan 1 2025 – Dec 31 2025. Insured: SS&C Technologies Inc.',ai_analysis:'PASS: Current coverage $10M. Policy period valid. Named insured matches vendor entity.',uploaded_by_name:'Sarah Johnson',uploaded_at:'2025-03-22T09:15:00Z'}
+  ],
+  'd1000000-0000-0000-0000-000000000002': [
+    {id:'doc3',document_type:'SOC 2 Type II Report',filename:'Broadridge_SOC2_2024.pdf',content_text:'Broadridge Financial Solutions SOC 2 Type II for period Jan 1 – Dec 31 2024. Opinion: Unqualified. Controls: Security, Availability, Confidentiality.',ai_analysis:'PASS: Unqualified opinion. 12-month period. CONCERN: Pen test referenced (Control IS.3.1) but full report not attached.',uploaded_by_name:'Justin Long',uploaded_at:'2025-04-01T10:00:00Z'}
+  ],
+  'd1000000-0000-0000-0000-000000000005': [
+    {id:'doc4',document_type:'Information Security Policy',filename:'Smarsh_InfoSec_Policy.pdf',content_text:'Smarsh information security policy v2.1. Covers access control, encryption, incident response. No SOC 2 audit has been performed.',ai_analysis:'FAIL: No SOC 2 report. Vendor handles PII and client communications. Critical gap per Reg S-P §248.30.',uploaded_by_name:'Justin Long',uploaded_at:'2025-03-28T16:45:00Z'}
+  ]
+};
+
+const TIER_COLORS = {Critical:'#E24B4A',High:'#EF9F27',Medium:'#378ADD',Low:'#1B6B45'};
+const CATS = ['Auditor','Custodian','Administrator','IT Service Provider','Electronic Comms Review','IT System','Compliance Management System','OMS / PMS','Prime Broker','Proxy Voting','Other'];
+const STAGES = [{key:'collection',label:'Doc collection'},{key:'review',label:'DD review'},{key:'approval',label:'Final approval'}];
+
+const SUPABASE_URL = 'https://vsfvlbtgbblgchtufvii.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_kjd6VZ47DTtDgu7JZlXHUA_Xean020j';
+
+const sb = DEMO_MODE ? {from:()=>({select:()=>({eq:()=>({single:()=>Promise.resolve({data:null,error:null}),order:()=>Promise.resolve({data:[],error:null}),limit:()=>Promise.resolve({data:[],error:null})}),order:()=>Promise.resolve({data:[],error:null})}),insert:()=>Promise.resolve({data:null,error:null}),update:()=>({eq:()=>Promise.resolve({data:null,error:null})}),upsert:()=>Promise.resolve({data:null,error:null}),delete:()=>({eq:()=>Promise.resolve({data:null,error:null})})}),auth:{signOut:()=>Promise.resolve(),getSession:()=>Promise.resolve({data:{session:null}}),setSession:()=>Promise.resolve({data:{session:null}})}} : supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    storageKey: 'vg-auth',
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    flowType: 'implicit',
+    lock: (name, acquireTimeout, fn) => fn(),
+  }
+});
+// ── DEMO MODE BOOT ──────────────────────────────────────────
+async function initAuth() {
+  // Demo mode: skip auth entirely, boot with demo data
+  await bootDemo();
+}
+
+async function bootDemo() {
+  // Set up G state from demo data
+  G.user = { id: 'u1', email: DEMO_PROFILE.email };
+  G.profile = DEMO_PROFILE;
+
+  // Show app
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'flex';
+
+  // Populate G state
+  G.cycles = [DEMO_CYCLE];
+  G.activeCycle = DEMO_CYCLE;
+  G.users = DEMO_USERS_RAW;
+
+  // Build rulesets
+  G.rulesets = DEMO_RULESETS_RAW;
+
+  // Build vendor list from demo data
+  G.vendors = DEMO_VENDORS_RAW.map(v => ({
+    ...v,
+    cycle_id: DEMO_CYCLE.id,
+    cycle_year: DEMO_CYCLE.year,
+    cycle_archived: false,
+  }));
+
+  // Pre-load questionnaire answers
+  G.demoQAnswers = DEMO_Q_RAW;
+  G.demoDocLibrary = DEMO_DOCS;
+
+  // Sidebar
+  document.getElementById('sb-user-name').textContent = DEMO_PROFILE.full_name;
+  document.getElementById('sb-user-role').textContent = 'admin (demo)';
+  document.getElementById('admin-section').style.display = 'block';
+  document.getElementById('nav-scoring').style.display = 'flex';
+  document.getElementById('nav-admin').style.display = 'flex';
+
+  renderYearPills();
+  updateBadge();
+  showView('dashboard', document.getElementById('nav-dashboard'));
+}
+
+function saveSession() {} // no-op in demo
+function readSession() { return null; }
+function delCookie() {}
+function setCookie() {}
+function getCookie() { return null; }
+function dbgLog(msg) { console.log('[DEMO]', msg); }
+function showDbgLog() {}
+function showAuth() {} // never show auth in demo
+async function doSignout() { location.reload(); }
+
+initAuth();
+
+
+// ── MAGIC LINK AUTH FUNCTIONS ──────────────────────────────
+async function sendMagicLink() {
+  const email = document.getElementById('magic-email').value.trim();
+  if (!email) { showAuthErr('Please enter your email address.'); return; }
+  const btn = document.getElementById('magic-btn');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    options: {
+      emailRedirectTo: window.location.origin,
+      shouldCreateUser: true,
+    }
+  });
+  btn.disabled = false; btn.textContent = 'Send sign-in link';
+  if (error) {
+    showAuthErr(error.message);
+  } else {
+    document.getElementById('magic-sent-email').textContent = email;
+    document.getElementById('magic-form').style.display = 'none';
+    document.getElementById('magic-sent').style.display = 'block';
+  }
+}
+
+function resetMagicForm() {
+  document.getElementById('magic-form').style.display = 'block';
+  document.getElementById('magic-sent').style.display = 'none';
+  document.getElementById('magic-email').value = '';
+  hideAuthMsg();
+}
+
+function showAuthErr(msg) {
+  const e = document.getElementById('auth-err');
+  e.textContent = msg; e.style.display = 'block';
+  document.getElementById('auth-info').style.display = 'none';
+}
+function showAuthInfo(msg) {
+  const e = document.getElementById('auth-info');
+  e.textContent = msg; e.style.display = 'block';
+  document.getElementById('auth-err').style.display = 'none';
+}
+function hideAuthMsg() {
+  document.getElementById('auth-err').style.display = 'none';
+  document.getElementById('auth-info').style.display = 'none';
+}
+
+
+async function boot(session) {
+  dbgLog('boot() start | user:' + session?.user?.email);
+  G.user = session.user;
+
+  // Show app immediately with data from session metadata
+  const metaRole = G.user?.user_metadata?.role || 'reviewer';
+  const metaName = G.user?.user_metadata?.full_name || G.user.email;
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app-screen').style.display='flex';
+  document.getElementById('sb-user-name').textContent=metaName;
+  document.getElementById('sb-user-role').textContent=metaRole;
+  // Show admin nav immediately if metadata says admin
+  if(metaRole==='admin'){
+    document.getElementById('admin-section').style.display='block';
+    document.getElementById('nav-scoring').style.display='flex';
+    document.getElementById('nav-admin').style.display='flex';
+  }
+
+  // Load profile — try DB with retries, fall back to metadata
+  dbgLog('boot() loading profile...');
+  let prof = null;
+
+  // Try DB up to 4 times with increasing delays (handles cold DB starts)
+  for(let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      if(attempt > 1) {
+        const delay = attempt * 1500;
+        dbgLog('boot() profile retry ' + attempt + ' in ' + delay + 'ms...');
+        await new Promise(r => setTimeout(r, delay));
+      }
+      const {data, error} = await sb.from('profiles').select('*').eq('id', G.user.id).single();
+      dbgLog('boot() profile attempt ' + attempt + ' | found:' + !!data + ' | role:' + (data?.role||'none') + ' | err:' + (error?.message||'none'));
+      if(data) { prof = data; break; }
+      if(error?.code === 'PGRST116') break; // row doesn't exist
+    } catch(e) {
+      dbgLog('boot() profile attempt ' + attempt + ' threw: ' + e.message);
+    }
+  }
+
+  // Only fall back to metadata if DB completely failed
+  if(!prof && G.user?.user_metadata) {
+    prof = {
+      role: G.user.user_metadata.role || 'reviewer',
+      full_name: G.user.user_metadata.full_name || G.user.email,
+      email: G.user.email,
+      id: G.user.id,
+    };
+    dbgLog('boot() using metadata fallback | role:' + prof.role);
+  }
+  G.profile = prof;
+
+  // Apply profile to UI (only update if we got a real profile from DB)
+  if(prof) {
+    document.getElementById('sb-user-name').textContent=prof.full_name||G.user.email;
+    document.getElementById('sb-user-role').textContent=prof.role||metaRole;
+    if(prof.role==='admin'){
+      document.getElementById('admin-section').style.display='block';
+      document.getElementById('nav-scoring').style.display='flex';
+      document.getElementById('nav-admin').style.display='flex';
+    }
+    if(prof.role==='readonly'){
+      document.getElementById('add-btn').style.display='none';
+      document.getElementById('import-btn').style.display='none';
+    }
+  }
+
+  // Load app data
+  dbgLog('boot() loading data...');
+  try {
+    // Wake the DB first with a lightweight ping, then load real data
+    await sb.from('vdd_cycles').select('id').limit(1);
+    dbgLog('boot() DB awake — loading data...');
+    await Promise.all([loadCycles(), loadUsers(), loadRulesets()]);
+    await loadVendors();
+    dbgLog('boot() data loaded | cycles:' + G.cycles.length + ' vendors:' + G.vendors.length + ' users:' + G.users.length);
+  } catch(e) {
+    dbgLog('boot() data error: ' + e.message);
+    console.error('Data load error:', e);
+    // Retry once after 3 seconds if initial load failed
+    try {
+      dbgLog('boot() retrying data load...');
+      await new Promise(r=>setTimeout(r,3000));
+      await Promise.all([loadCycles(), loadUsers(), loadRulesets()]);
+      await loadVendors();
+      dbgLog('boot() retry succeeded | cycles:' + G.cycles.length + ' vendors:' + G.vendors.length);
+    } catch(e2) {
+      dbgLog('boot() retry also failed: ' + e2.message);
+    }
+  }
+  showView('dashboard',document.getElementById('nav-dashboard'));
+  dbgLog('boot() complete');
+}
+
+
+
+// ══════════════════════════════════════════════════════════
+// DATA LOADERS
+// ══════════════════════════════════════════════════════════
+async function loadCycles() {
+  const {data, error}=await sb.from('vdd_cycles').select('*').order('year',{ascending:false});
+  if(error) {
+    dbgLog('loadCycles error: ' + error.message + ' | code:' + error.code);
+    console.error('loadCycles error:', error);
+  }
+  G.cycles=data||[];
+  G.activeCycle=G.cycles.find(c=>!c.archived)||G.cycles[0];
+  renderYearPills();
+  document.getElementById('new-cycle-btn').style.display=(!G.activeCycle?.archived&&G.currentView==='dashboard')?'inline-flex':'none';
+}
+
+async function loadVendors() {
+  if(DEMO_MODE) {
+    // In demo mode, vendors already in G.vendors — just re-render
+    updateBadge();
+    if(G.currentView) renderView(G.currentView);
+    return;
+  }
+  if(!G.activeCycle)return;
+  const {data,error}=await sb.from('vendor_dashboard').select('*').eq('cycle_id',G.activeCycle.id).order('name');
+  if(error){dbgLog('loadVendors error: '+error.message);console.error('loadVendors error:',error);}
+  G.vendors=data||[];
+  updateBadge();
+  if(G.currentView)renderView(G.currentView);
+}
+
+async function loadUsers() {
+  if(DEMO_MODE) { G.users = DEMO_USERS_RAW; populateAssigneeSelects(); return; }
+  const {data}=await sb.from('profiles').select('*').order('full_name');
+  G.users=data||[];
+  populateAssigneeSelects();
+}
+
+async function loadRulesets() {
+  if(DEMO_MODE) { G.rulesets = DEMO_RULESETS_RAW; return; }
+  const {data} = await sb.from('scoring_rulesets').select('*');
+  G.rulesets = {};
+  (data||[]).forEach(r => { G.rulesets[r.category] = r; });
+}
+
+function getRuleset(category) {
+  const r = G.rulesets[category] || G.rulesets['Other'] || {};
+  return {
+    compliance_legal:       r.compliance_legal       ?? 20,
+    operational_risk:       r.operational_risk        ?? 20,
+    information_security:   r.information_security    ?? 25,
+    privacy_access:         r.privacy_access          ?? 20,
+    third_party_oversight:  r.third_party_oversight   ?? 10,
+    documentation:          r.documentation           ?? 5,
+  };
+}
+
+function populateAssigneeSelects() {
+  const activeUsers = G.users.filter(u => u.active !== false);
+  ['v-w-collect','v-w-review','v-w-approve'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const cur=el.value;
+    el.innerHTML='<option value="">Unassigned</option>'+activeUsers.map(u=>`<option value="${u.id}">${u.full_name||u.email}</option>`).join('');
+    if(cur)el.value=cur;
+  });
+}
+
+function updateBadge() {
+  const needs=G.vendors.filter(v=>!v.materials_received||v.materials_received==='').length;
+  const nb=document.getElementById('nb-count');
+  if(needs>0){nb.textContent=needs;nb.style.display='inline';}else nb.style.display='none';
+  // My queue badge
+  const myQ=G.vendors.filter(v=>v.collection_assignee===G.profile?.full_name||v.review_assignee===G.profile?.full_name||v.approval_assignee===G.profile?.full_name).length;
+  const nq=document.getElementById('nb-queue');
+  if(myQ>0){nq.textContent=myQ;nq.style.display='inline';}else nq.style.display='none';
+}
+
+// ══════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════
+function showView(view,navEl) {
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if(navEl)navEl.classList.add('on');
+  else{const el=document.getElementById('nav-'+view);if(el)el.classList.add('on');}
+  document.querySelectorAll('[id^="view-"]').forEach(v=>v.style.display='none');
+  const el=document.getElementById('view-'+view);if(el)el.style.display='block';
+  G.currentView=view;
+  const titles={dashboard:'Dashboard',myqueue:'My queue',vendors:'Vendor registry',intake:'Questionnaire intake',documents:'Document review',scorecard:'AI report generator',archive:'Cycle archive',admin:'Users & admin',detail:'Vendor detail',scoring:'Scoring rules'};
+  document.getElementById('tb-title').textContent=titles[view]||'';
+  document.getElementById('tb-sub').textContent=`Pine Advisor Solutions — VDD ${G.activeCycle?.year||''}${G.activeCycle?.archived?' (Archived)':''}`;
+  document.getElementById('new-cycle-btn').style.display=(!G.activeCycle?.archived&&view==='dashboard')?'inline-flex':'none';
+  renderView(view);
+}
+
+function renderYearPills() {
+  const yrs=G.cycles;
+  if(yrs.length<=1){document.getElementById('year-pills').innerHTML='';return;}
+  document.getElementById('year-pills').innerHTML=yrs.map(c=>`<span style="display:inline-flex;align-items:center;padding:4px 12px;border-radius:20px;font-size:11px;font-family:var(--m);border:1px solid var(--border);cursor:pointer;background:${c.id===G.activeCycle?.id?'var(--text)':'var(--surface)'};color:${c.id===G.activeCycle?.id?'#fff':'var(--text2)'};margin-right:4px;transition:all .12s" onclick="switchCycle('${c.id}')">${c.year}${c.archived?' ·arch':''}</span>`).join('');
+}
+
+async function switchCycle(cycleId) {
+  G.activeCycle=G.cycles.find(c=>c.id===cycleId);
+  renderYearPills();
+  document.getElementById('tb-sub').textContent=`Pine Advisor Solutions — VDD ${G.activeCycle?.year||''}${G.activeCycle?.archived?' (Archived)':''}`;
+  await loadVendors();
+}
+
+function renderView(view) {
+  const el=document.getElementById('view-'+view);if(!el)return;
+  const r={dashboard:renderDashboard,myqueue:renderMyQueue,vendors:renderVendors,intake:renderIntake,documents:renderDocuments,scorecard:renderScorecard,archive:renderArchive,admin:renderAdmin,detail:renderDetail,scoring:renderScoring};
+  if(r[view])r[view](el);
+}
+
+// ══════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════
+function renderDashboard(el) {
+  const vs=G.vendors;
+  const total=vs.length,comp=vs.filter(v=>v.dd_status==='Completed').length;
+  const needs=vs.filter(v=>!v.materials_received||v.materials_received==='').length;
+  const noMat=needs;
+
+  // Empty state checklist
+  if(total===0) {
+    const hasUsers=G.users.length>1;
+    const hasCycle=G.cycles.length>0;
+    el.innerHTML=`
+      <div style="max-width:560px;margin:0 auto;padding-top:8px">
+        <div style="font-size:22px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px">Welcome to VendorGuard RIA</div>
+        <div class="text-sm text-muted" style="margin-bottom:28px">Complete these steps to set up your ${G.activeCycle?.year||''} VDD program.</div>
+        <div class="checklist-item ${hasCycle?'done':''}">
+          <div class="cl-icon">${hasCycle?'✓':'1'}</div>
+          <div><div class="cl-title">VDD cycle created</div><div class="cl-desc">Your ${G.activeCycle?.year||''} cycle is ready. Vendors you add will be tracked within this cycle.</div></div>
+        </div>
+        <div class="checklist-item ${hasUsers?'done':''}">
+          <div class="cl-icon">${hasUsers?'✓':'2'}</div>
+          <div><div class="cl-title">Invite your team</div><div class="cl-desc">Go to Users &amp; admin to invite reviewers who will be assigned vendor due diligence tasks.${G.profile?.role==='admin'?` <span style="color:var(--blue);cursor:pointer;text-decoration:underline" onclick="showView('admin',document.getElementById('nav-admin'))">Go to admin →</span>`:''}</div></div>
+        </div>
+        <div class="checklist-item">
+          <div class="cl-icon">3</div>
+          <div><div class="cl-title">Add your first vendor</div><div class="cl-desc">Add vendors manually or import a list from Excel. Both options are in the top right.<br><button class="btn btn-sm btn-grn" style="margin-top:8px" onclick="openAddModal()">+ Add vendor</button> <button class="btn btn-sm" style="margin-top:8px" onclick="openImportModal()">Import Excel</button></div></div>
+        </div>
+        <div class="checklist-item">
+          <div class="cl-icon">4</div>
+          <div><div class="cl-title">Assign vendor reviews</div><div class="cl-desc">When adding or editing a vendor, assign team members to the Document collection, DD review, and Final approval stages.</div></div>
+        </div>
+        <div class="checklist-item">
+          <div class="cl-icon">5</div>
+          <div><div class="cl-title">Run AI scoring &amp; generate reports</div><div class="cl-desc">Use the Questionnaire intake and AI report generator to score vendors and produce audit-ready compliance reports.</div></div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const cats={},tiers={Critical:0,High:0,Medium:0,Low:0};
+  vs.forEach(v=>{cats[v.category]=(cats[v.category]||0)+1;if(tiers[v.risk_tier]!==undefined)tiers[v.risk_tier]++;});
+  const maxCat=Math.max(...Object.values(cats),1);
+  const pending=vs.filter(v=>!v.materials_received||v.materials_received==='').slice(0,5);
+  const arch=G.activeCycle?.archived;
+
+  el.innerHTML=`
+    ${arch?`<div style="background:var(--abg);border:1px solid #e0c080;border-radius:var(--rs);padding:10px 14px;font-size:12px;color:var(--atext);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between"><span>Viewing archived cycle: <strong>${G.activeCycle.year}</strong></span><button class="btn btn-sm" onclick="switchCycle('${G.cycles.find(c=>!c.archived)?.id}')">Go to current</button></div>`:''}
+    <div class="g4">
+      <div class="metric"><div class="m-lbl">Total vendors</div><div class="m-val">${total}</div><div class="m-sub">${G.activeCycle?.year} cycle</div></div>
+      <div class="metric"><div class="m-lbl">DD completed</div><div class="m-val" style="color:var(--green)">${comp}</div><div class="m-sub">Reviews finalized</div></div>
+      <div class="metric"><div class="m-lbl">Needs attention</div><div class="m-val" style="color:var(--amber)">${needs}</div><div class="m-sub">No materials received</div></div>
+      <div class="metric"><div class="m-lbl">Team members</div><div class="m-val">${G.users.length}</div><div class="m-sub">Active users</div></div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">By category</div>
+        ${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`
+          <div class="pr-row"><span class="pr-lbl text-xs text-muted">${c}</span>
+          <div class="pr-bg"><div class="pr-fill" style="width:${Math.round(n/maxCat*100)}%;background:var(--text)"></div></div>
+          <span class="pr-val">${n}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">Risk tier distribution</div>
+        ${['Critical','High','Medium','Low'].map(t=>`
+          <div class="pr-row"><span class="pr-lbl text-xs" style="color:${TIER_COLORS[t]}">${t}</span>
+          <div class="pr-bg"><div class="pr-fill" style="width:${Math.round((tiers[t]||0)/Math.max(total,1)*100)}%;background:${TIER_COLORS[t]}"></div></div>
+          <span class="pr-val">${tiers[t]||0}</span></div>`).join('')}
+        <hr><div class="text-xs text-muted">Reg S-P §248.30 requires documented oversight of all service providers with client data access.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Needs attention — no materials received</div>
+      ${pending.length?pending.map(v=>`
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--red);margin-top:5px"></div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:500;cursor:pointer;color:var(--text)" onclick="goDetail('${v.id}')">${v.name}</div>
+            <div class="text-sm text-muted">${v.category||'—'} ${v.collection_assignee?'· Collection: '+v.collection_assignee:''}</div>
+          </div>
+          <button class="btn btn-sm" onclick="goDetail('${v.id}')">View →</button>
+        </div>`).join(''):`<div class="empty" style="padding:16px 0"><div style="font-size:20px;margin-bottom:6px">✓</div><div class="text-sm" style="color:var(--text2)">All vendors have materials received</div></div>`}
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+// MY QUEUE
+// ══════════════════════════════════════════════════════════
+function renderMyQueue(el) {
+  const myName=G.profile?.full_name||G.user?.email||'';
+  const assigned=G.vendors.filter(v=>v.collection_assignee===myName||v.review_assignee===myName||v.approval_assignee===myName);
+  if(!assigned.length){el.innerHTML=`<div class="empty"><div class="empty-icon">✓</div><div class="empty-title">No tasks assigned to you</div><div class="text-sm text-muted">Vendors assigned to you will appear here.</div></div>`;return;}
+  el.innerHTML=`
+    <div class="text-sm text-muted" style="margin-bottom:14px">${assigned.length} vendor${assigned.length!==1?'s':''} assigned to you across all workflow stages.</div>
+    ${assigned.map(v=>{
+      const myStages=[];
+      if(v.collection_assignee===myName)myStages.push({label:'Doc collection',status:v.collection_status,due:v.collection_due});
+      if(v.review_assignee===myName)myStages.push({label:'DD review',status:v.review_status,due:v.review_due});
+      if(v.approval_assignee===myName)myStages.push({label:'Final approval',status:v.approval_status,due:v.approval_due});
+      return `<div class="card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:14px;font-weight:500;cursor:pointer" onclick="goDetail('${v.id}')">${v.name}</div>
+            <div class="text-sm text-muted">${v.category||'—'} · ${tierBadge(v.risk_tier)}</div>
+          </div>
+          <button class="btn btn-sm" onclick="goDetail('${v.id}')">Open →</button>
+        </div>
+        <div class="stages-row" style="margin-top:10px">
+          ${myStages.map(s=>`<div class="stage-card">
+            <div class="stage-label">${s.label}</div>
+            <div class="stage-name">${statusBadge(s.status)}</div>
+            ${s.due?`<div class="stage-status text-xs text-muted">Due ${s.due}</div>`:''}
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+// ══════════════════════════════════════════════════════════
+// VENDOR REGISTRY
+// ══════════════════════════════════════════════════════════
+function renderVendors(el) {
+  let vs=[...G.vendors];
+  if(G.filterCat)vs=vs.filter(v=>v.category===G.filterCat);
+  if(G.filterSearch){const q=G.filterSearch.toLowerCase();vs=vs.filter(v=>v.name.toLowerCase().includes(q)||(v.contact_name||'').toLowerCase().includes(q));}
+  const arch=G.activeCycle?.archived;
+  const canWrite=G.profile?.role!=='readonly'&&!arch;
+  const sel=G.selectedIds;
+  const allChecked=vs.length>0&&vs.every(v=>sel.has(v.id));
+  const anyChecked=vs.some(v=>sel.has(v.id));
+  const selCount=vs.filter(v=>sel.has(v.id)).length;
+
+  el.innerHTML=`
+    <div class="flex gap8 wrap aic" style="margin-bottom:12px">
+      <select style="width:170px" onchange="G.filterCat=this.value;renderView('vendors')">
+        <option value="">All categories</option>
+        ${CATS.map(c=>`<option ${G.filterCat===c?'selected':''} value="${c}">${c}</option>`).join('')}
+      </select>
+      <input type="text" placeholder="Search name or contact..." style="width:200px" value="${G.filterSearch}" oninput="G.filterSearch=this.value;renderView('vendors')">
+      <span class="text-xs text-muted" style="margin-left:auto">${vs.length} of ${G.vendors.length} vendors</span>
+    </div>
+    ${canWrite&&anyChecked?`
+    <div style="background:var(--surf2);border:1px solid var(--border2);border-radius:var(--rs);padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span style="font-size:12px;font-weight:500">${selCount} selected</span>
+      <div class="flex aic gap8"><span class="text-xs text-muted">Materials:</span>
+        <select style="width:160px;padding:5px 8px;font-size:12px" onchange="bulkUpdate('materials_received',this.value)">
+          <option value="">— set —</option><option>Yes</option><option>No</option><option>Partial</option><option>Insufficient Materials</option><option>N/A</option>
+        </select>
+      </div>
+      <div class="flex aic gap8"><span class="text-xs text-muted">DD status:</span>
+        <select style="width:150px;padding:5px 8px;font-size:12px" onchange="bulkUpdate('dd_status',this.value)">
+          <option value="">— set —</option><option>Completed</option><option>In progress</option><option>Not started</option><option>N/A</option>
+        </select>
+      </div>
+      <div class="flex aic gap8"><span class="text-xs text-muted">Risk tier:</span>
+        <select style="width:130px;padding:5px 8px;font-size:12px" onchange="bulkUpdate('risk_tier',this.value)">
+          <option value="">— set —</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+      </div>
+      <button class="btn btn-sm" style="margin-left:auto" onclick="G.selectedIds=new Set();renderView('vendors')">Clear</button>
+    </div>`:''}
+    <div class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        ${canWrite?`<th style="width:36px;padding:8px 10px"><input type="checkbox" ${allChecked?'checked':''} onchange="toggleSelectAll(this.checked,${JSON.stringify(vs.map(v=>v.id))})" style="width:14px;height:14px;cursor:pointer"></th>`:'<th></th>'}
+        <th>Vendor</th><th>Category</th><th>Contact</th><th>Materials</th><th>DD status</th><th>Risk tier</th><th>Workflow</th><th></th>
+      </tr></thead>
+      <tbody>
+      ${vs.map(v=>{
+        const checked=sel.has(v.id);
+        const mat=v.materials_received?`<span class="badge ${v.materials_received==='Yes'?'b-g':v.materials_received==='Partial'?'b-a':'b-gr'}">${v.materials_received}</span>`:'<span class="badge b-r">None</span>';
+        const dd=v.dd_status==='Completed'?'<span class="badge b-g">Completed</span>':v.dd_status?`<span class="badge b-a">${v.dd_status}</span>`:'<span class="badge b-gr">—</span>';
+        const wf=[v.collection_assignee,v.review_assignee,v.approval_assignee].filter(Boolean).length;
+        return `<tr style="${checked?'background:var(--surf2)':''}">
+          <td style="padding:8px 10px">${canWrite?`<input type="checkbox" ${checked?'checked':''} onchange="toggleSel('${v.id}',this.checked)" style="width:14px;height:14px;cursor:pointer">`:''}</td>
+          <td><div style="font-weight:500;font-size:13px;cursor:pointer;color:var(--text)" onclick="goDetail('${v.id}')">${v.name}</div></td>
+          <td><span class="badge b-gr" style="font-size:10px">${v.category||'—'}</span></td>
+          <td><div class="text-sm" style="color:var(--text2)">${v.contact_name||'—'}</div>${v.contact_email?`<div class="text-xs text-muted">${v.contact_email}</div>`:''}</td>
+          <td>${mat}</td><td>${dd}</td><td>${tierBadge(v.risk_tier)}</td>
+          <td><span class="text-xs text-muted">${wf}/3 assigned</span></td>
+          <td><div class="flex gap8">
+            ${canWrite?`<button class="btn btn-sm" onclick="openEditModal('${v.id}')">Edit</button>`:''}
+            <button class="btn btn-sm" onclick="goDetail('${v.id}')">Detail</button>
+            ${canWrite&&G.profile?.role==='admin'?`<button class="btn btn-sm btn-rd" onclick="openDeleteModal('${v.id}')">Del</button>`:''}
+          </div></td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table></div></div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+// VENDOR DETAIL
+// ══════════════════════════════════════════════════════════
+function renderDetail(el) {
+  const v=G.vendors.find(x=>x.id===G.detailVendorId);
+  if(!v){el.innerHTML=`<div class="empty"><div class="empty-title">Vendor not found</div><button class="btn btn-sm" onclick="showView('vendors',document.getElementById('nav-vendors'))">Back</button></div>`;return;}
+  const canWrite=G.profile?.role!=='readonly'&&!G.activeCycle?.archived;
+  el.innerHTML=`
+    <div style="margin-bottom:14px"><button class="btn btn-sm" onclick="showView('vendors',document.getElementById('nav-vendors'))">← Back to registry</button></div>
+    <div class="g2">
+      <div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+            <div><div style="font-size:17px;font-weight:600;letter-spacing:-.01em">${v.name}</div><div class="text-sm text-muted">${v.category||'—'}</div></div>
+            ${canWrite?`<button class="btn btn-sm" onclick="openEditModal('${v.id}')">Edit</button>`:''}
+          </div>
+          <div class="flex gap8 wrap" style="margin-bottom:14px">
+            ${tierBadge(v.risk_tier)}
+            ${v.materials_received==='Yes'?'<span class="badge b-g">Materials received</span>':'<span class="badge b-r">Materials pending</span>'}
+            ${v.dd_status==='Completed'?'<span class="badge b-g">DD complete</span>':v.dd_status?`<span class="badge b-a">${v.dd_status}</span>`:''}
+          </div>
+          <hr>
+          <div class="text-xs text-muted" style="text-transform:uppercase;letter-spacing:.06em;font-family:var(--m);margin-bottom:8px;font-weight:600">Contact</div>
+          <div class="con-row"><span class="con-lbl">Name</span><span>${v.contact_name||'—'}</span></div>
+          <div class="con-row"><span class="con-lbl">Title</span><span>${v.contact_title||'—'}</span></div>
+          <div class="con-row"><span class="con-lbl">Email</span><span style="color:var(--blue)">${v.contact_email||'—'}</span></div>
+          <div class="con-row"><span class="con-lbl">Phone</span><span>${v.contact_phone||'—'}</span></div>
+          ${v.vendor_services?`<hr><div class="text-xs text-muted" style="text-transform:uppercase;letter-spacing:.06em;font-family:var(--m);margin-bottom:6px;font-weight:600">Services</div><div class="text-sm" style="color:var(--text2)">${v.vendor_services}</div>`:''}
+          ${v.notes?`<hr><div class="text-xs text-muted" style="text-transform:uppercase;letter-spacing:.06em;font-family:var(--m);margin-bottom:6px;font-weight:600">Notes</div><div class="text-sm" style="color:var(--text2)">${v.notes}</div>`:''}
+        </div>
+        <div class="card">
+          <div class="card-title">Workflow stages</div>
+          <div class="stages-row">
+            ${[
+              {label:'Doc collection',assignee:v.collection_assignee,status:v.collection_status,due:v.collection_due},
+              {label:'DD review',assignee:v.review_assignee,status:v.review_status,due:v.review_due},
+              {label:'Final approval',assignee:v.approval_assignee,status:v.approval_status,due:v.approval_due},
+            ].map(s=>`<div class="stage-card">
+              <div class="stage-label">${s.label}</div>
+              <div class="stage-name" style="font-size:12px;margin-bottom:4px">${s.assignee||'<span style="color:var(--text3)">Unassigned</span>'}</div>
+              ${s.status?statusBadge(s.status):''}
+              ${s.due?`<div class="stage-status text-xs text-muted" style="margin-top:3px">Due ${s.due}</div>`:''}
+            </div>`).join('')}
+          </div>
+          ${canWrite&&v.contact_email?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap">
+            <span class="text-xs text-muted" style="padding-top:6px;flex:1">Outreach to ${v.contact_email}:</span>
+            <button class="btn btn-sm" onclick="sendVendorEmail('${v.id}','initial_outreach')">Send initial outreach</button>
+            <button class="btn btn-sm" onclick="sendVendorEmail('${v.id}','follow_up')">Send follow-up</button>
+          </div>`:v.contact_email?'':`<div class="text-xs text-muted" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">Add a contact email to enable email outreach.</div>`}
+      ${canWrite?`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <select id="stage-sel" style="flex:1;min-width:140px"><option value="">Select stage</option><option value="collection">Doc collection</option><option value="review">DD review</option><option value="approval">Final approval</option></select>
+            <select id="stage-status-sel" style="flex:1;min-width:140px"><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="blocked">Blocked</option><option value="pending">Pending</option></select>
+            <button class="btn btn-sm btn-grn" onclick="updateStageStatus('${v.id}')">Update stage</button>
+          </div>`:''}
+        </div>
+      </div>
+      <div>
+        <div class="ai-panel">
+          <div class="ai-hdr"><span class="ai-title">AI vendor assessment</span></div>
+          <div class="ai-body" id="detail-ai-out">${G.aiOutputs['detail-'+v.id]||`<span class="text-muted">Click below to generate an AI risk assessment for ${v.name}.</span>`}</div>
+        </div>
+        <button class="btn btn-dk" style="width:100%;margin-bottom:14px" onclick="genDetailAI('${v.id}')">Generate AI assessment</button>
+        <div class="card">
+          ${canWrite?`<div class="card-title">Log score for ${G.activeCycle?.year}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="fg"><label class="fl">Risk tier</label><select id="dl-tier"><option value="">Select</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+            <div class="fg"><label class="fl">Score (0–100)</label><input type="number" id="dl-score" min="0" max="100" placeholder="78"></div>
+            <div class="fg" style="grid-column:1/-1"><label class="fl">Reviewer name</label><input type="text" id="dl-reviewer" placeholder="Your name"></div>
+          </div>
+          <button class="btn btn-grn btn-sm" onclick="logScore('${v.id}')">Save score</button>`:'<div class="card-title">Score log</div>'}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════════════════════
+function renderAdmin(el) {
+  if(G.profile?.role!=='admin'){el.innerHTML=`<div class="empty"><div class="empty-title">Admin access only</div></div>`;return;}
+  const activeUsers = G.users.filter(u => u.active !== false);
+  const inactiveUsers = G.users.filter(u => u.active === false);
+  el.innerHTML=`
+    <div style="background:var(--bbg);border:1px solid #b5d4f4;border-radius:var(--rs);padding:12px 14px;font-size:12px;color:var(--btext);margin-bottom:16px;line-height:1.7">
+      <strong>How to add new team members:</strong> Share the VendorGuard URL with them. They enter their work email, receive a magic sign-in link, and their account is created automatically on first sign-in. They will appear below once they have signed in for the first time — set their role here.
+    </div>
+    <div class="g2">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            Active users
+            <span class="badge b-g" style="font-weight:400">${activeUsers.length} user${activeUsers.length!==1?'s':''}</span>
+          </div>
+          ${activeUsers.length ? activeUsers.map(u=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);gap:12px;flex-wrap:wrap">
+              <div style="min-width:0">
+                <div style="font-size:13px;font-weight:500">${u.full_name||'—'}</div>
+                <div class="text-xs text-muted">${u.email}</div>
+                <div class="text-xs text-muted" style="margin-top:1px">Joined ${u.created_at?new Date(u.created_at).toLocaleDateString():'—'}</div>
+              </div>
+              <div class="flex gap8 aic" style="flex-shrink:0">
+                <span class="badge ${u.role==='admin'?'b-p':u.role==='reviewer'?'b-b':'b-gr'}">${u.role}</span>
+                ${u.id!==G.user.id?`
+                  <select style="padding:4px 8px;font-size:11px;font-family:var(--m);border:1px solid var(--border);border-radius:var(--rs);background:var(--surface);color:var(--text)" onchange="updateUserRole('${u.id}',this.value)">
+                    <option ${u.role==='reviewer'?'selected':''} value="reviewer">Reviewer</option>
+                    <option ${u.role==='readonly'?'selected':''} value="readonly">Read-only</option>
+                    <option ${u.role==='admin'?'selected':''} value="admin">Admin</option>
+                  </select>
+                  <button class="btn btn-sm btn-rd" onclick="deactivateUser('${u.id}','${(u.full_name||u.email).replace(/'/g,'')}')" title="Revoke access">Deactivate</button>
+                `:'<span class="text-xs text-muted">(you)</span>'}
+              </div>
+            </div>`).join('') : '<div class="text-sm text-muted" style="padding:8px 0">No users yet. Share the app URL so team members can sign in for the first time.</div>'}
+        </div>
+        ${inactiveUsers.length ? `
+        <div class="card">
+          <div class="card-title">Deactivated users <span class="badge b-gr" style="font-weight:400">${inactiveUsers.length}</span></div>
+          ${inactiveUsers.map(u=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);gap:12px;opacity:.55">
+              <div><div style="font-size:13px;font-weight:500">${u.full_name||'—'}</div><div class="text-xs text-muted">${u.email}</div></div>
+              <button class="btn btn-sm btn-grn" onclick="reactivateUser('${u.id}','${(u.full_name||u.email).replace(/'/g,'')}')">Reactivate</button>
+            </div>`).join('')}
+        </div>` : ''}
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Recent activity</div>
+          <div id="audit-list"><div class="text-sm text-muted">Loading...</div></div>
+        </div>
+      </div>
+    </div>`;
+  loadAuditLog();
+}
+async function loadAuditLog() {
+  const el=document.getElementById('audit-list');
+  if(!el)return;
+  if(DEMO_MODE) {
+    el.innerHTML = [
+      ['Justin Long','added document SOC 2 for SS&C Technologies','2025-04-10T14:30:00Z'],
+      ['Sarah Johnson','saved questionnaire for Broadridge Financial','2025-04-09T11:20:00Z'],
+      ['Justin Long','AI scored Smarsh Inc. as Critical (44/100)','2025-04-08T16:45:00Z'],
+      ['Mike Chen','updated DD status to Completed for Advent Software','2025-04-07T09:30:00Z'],
+      ['Justin Long','added vendor Orion Portfolio Solutions','2025-04-05T13:15:00Z'],
+      ['Sarah Johnson','sent initial outreach to Deloitte & Touche LLP','2025-04-04T10:00:00Z'],
+    ].map(([u,a,t])=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div class="text-sm"><strong>${u}</strong> ${a}</div><div class="text-xs text-muted">${new Date(t).toLocaleString()}</div></div>`).join('');
+    return;
+  }
+  const {data}=await sb.from('audit_log').select('*').order('created_at',{ascending:false}).limit(30);
+  if(!data||!data.length){el.innerHTML='<div class="text-sm text-muted">No activity logged yet.</div>';return;}
+  el.innerHTML=data.map(a=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div class="text-sm"><strong>${a.user_email||'System'}</strong> ${a.action}</div><div class="text-xs text-muted">${new Date(a.created_at).toLocaleString()}</div></div>`).join('');
+}
+
+async function updateUserRole(userId, role) {
+  await sb.from('profiles').update({role}).eq('id',userId);
+  await logAudit(`changed role for user to ${role}`);
+  await loadUsers();
+  renderView('admin');
+  toast(`Role updated to ${role}`);
+}
+
+// invite function removed — using magic links
+
+// ══════════════════════════════════════════════════════════
+// INTAKE
+// ══════════════════════════════════════════════════════════
+function renderIntake(el) {
+  const qa = G.qAnswers;
+  const names = G.vendors.map(v=>v.name).sort();
+  const selVen = G.qVendor || '';
+  const selVendorObj = G.vendors.find(v=>v.name===selVen);
+  const answeredCount = Object.keys(qa).length;
+  const totalQ = 18;
+
+  function qr(label, key, opts, hint='') {
+    return `<div style="margin-bottom:14px">
+      <div class="text-sm" style="color:var(--text2);margin-bottom:5px;font-weight:500">${label}</div>
+      <div class="flex wrap">${opts.map(o=>`<div style="padding:5px 12px;border:1px solid var(--border);border-radius:var(--rs);cursor:pointer;font-size:12px;font-weight:500;color:${qa[key]===o?'#fff':'var(--text2)'};background:${qa[key]===o?'var(--text)':'var(--surface)'};margin:2px;transition:all .12s" onclick="G.qAnswers['${key}']='${o}';renderView('intake')">${o}</div>`).join('')}</div>
+      ${hint?`<div class="text-xs text-muted" style="margin-top:3px">${hint}</div>`:''}
+    </div>`;
+  }
+
+  el.innerHTML=`<div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-title">Vendor questionnaire</div>
+        <div class="fg"><label class="fl">Vendor *</label>
+          <select id="q-vendor-sel" onchange="selectQVendor(this.value)">
+            <option value="">Select vendor to complete questionnaire for</option>
+            ${names.map(n=>`<option ${n===selVen?'selected':''}>${n}</option>`).join('')}
+          </select>
+        </div>
+        ${selVen?`
+        <div style="background:var(--surf2);border-radius:var(--rs);padding:10px 12px;font-size:12px;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
+          <span>Progress: <strong>${answeredCount}</strong> of <strong>${totalQ}</strong> questions answered</span>
+          <span class="badge ${answeredCount===totalQ?'b-g':answeredCount>0?'b-a':'b-gr'}">${answeredCount===totalQ?'Complete':answeredCount>0?'In progress':'Not started'}</span>
+        </div>`:''}
+      </div>
+
+      <div class="card">
+        <div class="card-title">Service provider information</div>
+        <div class="fg"><label class="fl">Category</label><select id="q-cat"><option value="">Select</option>${['Auditor','Custodian','Administrator','IT Service Provider','Electronic Comms Review','IT System','Compliance Management System','OMS / PMS','Prime Broker','Proxy Voting','Other'].map(c=>`<option ${selVendorObj?.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="fg"><label class="fl">Primary contact</label><input type="text" id="q-con" placeholder="e.g. Jane Smith, CCO, jsmith@vendor.com" value="${selVendorObj?.contact_name||''}"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Compliance & legal (weight varies by category)</div>
+        ${qr('1. Any complaints, legal proceedings, or regulatory actions in the past 3 years?','legal',['No','Yes — explained in notes'],'Reg S-P §248.30')}
+        ${qr('2. Whistleblower policy in place?','wb',['Yes','No'])}
+        ${qr('3. Formal Code of Ethics maintained and distributed to staff?','coe',['Yes, attached','Yes, not attached','No'])}
+        ${qr('4. Material organizational changes in past 12 months (ownership, key personnel, M&A)?','org',['No','Yes — explained in notes'])}
+        ${qr('5. SOC audit completed in past year (SSAE-18 / SOC 1 or SOC 2)?','soc',['SOC 1 Type II','SOC 2 Type II','Both','In process','No'])}
+        ${qr('6. Any internal control weaknesses noted in last audit?','ctrl',['No weaknesses','Minor — remediated','Material — in remediation','Yes — not yet addressed'])}
+      </div>
+
+      <div class="card">
+        <div class="card-title">Information security & BCP (weight varies by category)</div>
+        ${qr('7. Does this vendor access, manage, or store client PII or financial data?','pii',['Yes','No'],'Determines Reg S-P §248.30 applicability')}
+        ${qr('8. Current documented cybersecurity policy?','cyber',['Yes, attached','Yes, available on request','No'])}
+        ${qr('9. Any data breaches or cybersecurity incidents in last 12 months?','breach',['No','Yes — explained in notes'])}
+        ${qr('10. Third-party penetration testing conducted?','pen',['Yes, within 12 months','Yes, 12–24 months ago','No'])}
+        ${qr('11. Business continuity and disaster recovery plan?','bcp',['Yes, tested within 12 months','Yes, not recently tested','No'])}
+        ${qr('12. System patching and vulnerability management frequency?','patch',['Monthly or more frequent','Quarterly','Ad hoc / no formal process'])}
+      </div>
+
+      <div class="card">
+        <div class="card-title">Privacy & access control (weight varies by category)</div>
+        ${qr('13. Client data access limited to authorized personnel with documented audit logs?','access',['Yes, both controls in place','Partial — one control only','No'])}
+        ${qr('14. MFA required for remote access and email systems?','mfa',['Yes, all systems','Yes, some systems','No'])}
+        ${qr('15. AI or machine learning technologies used in delivery of services?','ai',['Yes, with formal AI governance policy','Yes, without formal governance','No'])}
+        ${qr('16. Third-party sub-vendors used in delivery of services to clients?','sub',['Yes, with formal oversight program','Yes, limited oversight','No'])}
+      </div>
+
+      <div class="card">
+        <div class="card-title">Documentation & transparency</div>
+        ${qr('17. Willing to provide all requested documentation on an annual basis?','docs',['Yes','Yes with limitations — explained','No'])}
+        ${qr('18. Last vendor due diligence review completed by your firm?','lastdd',['Within 12 months','1–2 years ago','More than 2 years ago','Never / first time'])}
+      </div>
+
+      <div class="card">
+        <div class="fg"><label class="fl">Reviewer notes & additional context</label><textarea id="q-notes" placeholder="Attachments referenced, site visit observations, prior year findings, specific concerns..." style="min-height:80px">${G.qNotes||''}</textarea></div>
+        <div class="flex gap8 wrap">
+          <button class="btn btn-dk" id="q-score-btn" onclick="scoreQ()" ${!selVen?'disabled':''}>AI score &amp; risk-tier</button>
+          <button class="btn btn-grn" onclick="saveQAnswers()" ${!selVen?'disabled':''}>Save answers</button>
+          <button class="btn" onclick="clearQAnswers()" ${!answeredCount?'disabled':''}>Clear answers</button>
+        </div>
+        ${!selVen?'<div class="text-xs text-muted" style="margin-top:8px">Select a vendor above to save or score answers</div>':''}
+      </div>
+    </div>
+    <div>
+      <div class="ai-panel">
+        <div class="ai-hdr"><span class="ai-title">AI risk assessment</span><span class="text-xs text-muted" style="margin-left:auto">Pine scoring matrix</span></div>
+        <div class="ai-body" id="q-ai-out">${G.aiOutputs['intake']||'<span class="text-muted">Complete the questionnaire for a vendor and click "AI score & risk-tier" to receive an automated assessment with transparent domain-by-domain reasoning.</span>'}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pine scoring matrix</div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:4px 16px;font-size:12px">
+          ${[['Compliance & Legal','20%'],['Operational Risk & Controls','20%'],['Information Security','25%'],['Privacy & Access Control','20%'],['Third-Party Oversight','10%'],['Documentation','5%']].map(([l,w])=>`<span style="color:var(--text2)">${l}</span><span class="mono fw5">${w}</span>`).join('')}
+        </div>
+        <hr><div class="text-xs" style="color:var(--red);font-weight:500;margin-bottom:4px">Auto-escalation red flags</div>
+        <div class="text-xs text-muted">No SOC 1/2 with PII · Breach in 12mo, inadequate response · No MFA · Refusal to complete</div>
+      </div>
+      ${selVen&&answeredCount>0?`
+      <div class="card">
+        <div class="card-title">Saved responses for ${selVen}</div>
+        <div class="text-xs text-muted" style="margin-bottom:8px">Last updated: ${G.vendorQResponses[selVen]?.updated||'Not yet saved'}</div>
+        <button class="btn btn-grn btn-sm" style="width:100%" onclick="saveQAnswers()">Save current answers to vendor record</button>
+      </div>`:''}
+    </div>
+  </div>`;
+}
+
+
+// ══════════════════════════════════════════════════════════
+// DOCUMENTS
+// ══════════════════════════════════════════════════════════
+function renderDocuments(el) {
+  const names = G.vendors.map(v=>v.name).sort();
+  const selVen = G.docVendor || '';
+  el.innerHTML=`<div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-title">Upload or paste document</div>
+        <div class="fg"><label class="fl">Vendor</label>
+          <select id="doc-v" onchange="G.docVendor=this.value;loadVendorDocs(this.value)">
+            <option value="">Select vendor</option>
+            ${names.map(n=>`<option ${n===selVen?'selected':''}>${n}</option>`).join('')}
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Document type</label><select id="doc-t">
+          <option>Completed RFI / questionnaire</option>
+          <option>SOC 2 Type II report</option><option>SOC 1 / SSAE-18</option>
+          <option>SOC 2 bridge letter</option><option>Master service agreement</option>
+          <option>Business continuity plan</option><option>Cyber insurance certificate</option>
+          <option>Subprocessor list</option><option>SLA / uptime agreement</option>
+          <option>Penetration test report</option><option>Data processing agreement</option>
+          <option>Information security policy</option><option>Financial statements</option>
+          <option>Other</option>
+        </select></div>
+        <div style="border:2px dashed var(--border2);border-radius:var(--r);padding:22px;text-align:center;cursor:pointer;transition:all .15s;margin-bottom:12px"
+          id="doc-drop" onclick="document.getElementById('doc-file').click()"
+          ondragover="event.preventDefault();this.style.background='var(--surf2)'"
+          ondragleave="this.style.background=''"
+          ondrop="handleDocDrop(event)">
+          <div style="font-size:22px;margin-bottom:5px">&#8679;</div>
+          <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:2px">Drop file or click to upload</div>
+          <div class="text-xs text-muted font-mono">PDF, DOCX, or TXT</div>
+        </div>
+        <input type="file" id="doc-file" style="display:none" accept=".pdf,.docx,.txt,.doc" onchange="handleDocFile(event)">
+        <div id="doc-file-preview" style="display:none;margin-bottom:12px">
+          <div style="background:var(--gbg);border:1px solid #b8ddc8;border-radius:var(--rs);padding:10px 12px;display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-size:12px;font-weight:500;color:var(--gtext)" id="doc-fname"></div>
+              <div class="text-xs text-muted" id="doc-fsize"></div>
+            </div>
+            <button class="btn btn-sm" onclick="clearDocFile()">Remove</button>
+          </div>
+        </div>
+        <div class="fg"><label class="fl">Or paste document text</label>
+          <textarea id="doc-txt" style="min-height:100px" placeholder="Paste completed RFI, SOC report excerpts, insurance certificate details, or any vendor document text..."></textarea>
+        </div>
+        <div class="flex gap8">
+          <button class="btn btn-dk" style="flex:1" onclick="analyzeDoc()">Analyze with AI</button>
+          <button class="btn btn-grn" style="flex:1" onclick="saveDocToVendor()" ${!selVen?'disabled':''}>Save to vendor record</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pine VDD review checklist</div>
+        ${[['SOC 1/2 Type II','Unqualified opinion · ≥9mo · No high-risk deviations'],
+          ['Financials','Positive equity · Clean audit · No going-concern'],
+          ['Insurance','Current · Meets threshold · Named insured matches'],
+          ['BCP/DR','Alternate site · Annual test · RTO ≤ 24h'],
+          ['Cyber/Privacy','Framework · Pen test <12mo · Breach SLA · Ransomware plan']].map(([t,d])=>`
+          <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;gap:10px">
+            <span class="text-xs fw5" style="width:90px;flex-shrink:0">${t}</span>
+            <span class="text-xs text-muted">${d}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="ai-panel">
+        <div class="ai-hdr">
+          <span class="ai-title">Document analysis — findings</span>
+          ${G.aiOutputs['doc']?`<button class="btn btn-sm" style="margin-left:auto" onclick="copyDocOutput()">Copy</button>`:''}
+        </div>
+        <div class="ai-body" id="doc-ai-out">${G.aiOutputs['doc']||'<span class="text-muted">Upload or paste a document, click Analyze, then save the analysis to the vendor record so it can be used in AI reports.</span>'}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          Documents on file${selVen?' — '+selVen:''}
+          <span class="text-xs text-muted" style="font-weight:400">${(G.vendorDocs||[]).length} saved</span>
+        </div>
+        ${!selVen
+          ? '<div class="empty" style="padding:12px 0"><div class="text-sm text-muted">Select a vendor above to see saved documents</div></div>'
+          : !(G.vendorDocs||[]).length
+            ? '<div class="empty" style="padding:12px 0"><div style="font-size:20px;margin-bottom:6px">📄</div><div class="text-sm text-muted">No documents saved yet for this vendor</div></div>'
+            : (G.vendorDocs||[]).map(doc=>`
+              <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <div style="min-width:0">
+                    <div style="font-size:13px;font-weight:500">${doc.document_type}</div>
+                    <div class="text-xs text-muted">${doc.filename||'Pasted text'} · ${doc.uploaded_by_name||'Unknown'} · ${new Date(doc.uploaded_at).toLocaleDateString()}</div>
+                    <div class="text-xs text-muted">${(doc.content_text||'').length.toLocaleString()} chars stored${doc.ai_analysis?' · Analysis saved':''}</div>
+                  </div>
+                  <div class="flex gap8 wrap">
+                    ${doc.ai_analysis?`<button class="btn btn-sm" onclick="viewDocAnalysis('${doc.id}')">View analysis</button>`:''}
+                    <button class="btn btn-sm btn-grn" onclick="useDocInReport('${doc.id}')">Use in report</button>
+                    ${G.profile?.role!=='readonly'?`<button class="btn btn-sm btn-rd" onclick="deleteDoc('${doc.id}')">Del</button>`:''}
+                  </div>
+                </div>
+                ${doc.ai_analysis&&G.viewingDocId===doc.id?`
+                  <div style="margin-top:8px;background:var(--surf2);border-radius:var(--rs);padding:10px;font-size:12px;white-space:pre-wrap;max-height:220px;overflow-y:auto">${doc.ai_analysis}</div>
+                `:''}
+              </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+
+// ══════════════════════════════════════════════════════════
+// SCORECARD / REPORT
+// ══════════════════════════════════════════════════════════
+function renderScorecard(el) {
+  const names = G.vendors.map(v=>v.name).sort();
+  const sel = G.scorecardVendor||'';
+  const mode = G.reportMode || 'single';
+
+  // Check what evidence is available for selected vendor
+  const selVendor = G.vendors.find(v=>v.name===sel);
+  const hasQAnswers = Object.keys(G.qAnswers||{}).length > 0;
+  const hasDocAnalysis = !!G.aiOutputs['doc'];
+  const hasNotes = !!(selVendor?.notes);
+  const evidenceSources = [];
+  if(hasQAnswers) evidenceSources.push('Questionnaire responses (' + Object.keys(G.qAnswers).length + ' answers)');
+  if(hasDocAnalysis) evidenceSources.push('Document review analysis');
+  if(hasNotes) evidenceSources.push('Vendor notes');
+  if(selVendor?.risk_score) evidenceSources.push('Risk score: ' + selVendor.risk_score + '/100');
+
+  el.innerHTML=`
+    <div style="display:flex;gap:4px;margin-bottom:16px">
+      <button class="btn ${mode==='single'?'btn-dk':''}" onclick="G.reportMode='single';renderView('scorecard')" style="font-size:12px">Single vendor report</button>
+      <button class="btn ${mode==='portfolio'?'btn-dk':''}" onclick="G.reportMode='portfolio';renderView('scorecard')" style="font-size:12px">Portfolio report (all vendors)</button>
+    </div>
+    <div class="g2">
+      <div>
+        <div class="card">
+          <div class="card-title">Report configuration</div>
+          ${mode==='single'?`
+          <div class="fg"><label class="fl">Vendor</label>
+            <select id="sc-v" onchange="G.scorecardVendor=this.value;renderView('scorecard')">
+              <option value="">Select vendor</option>
+              ${names.map(n=>`<option ${n===sel?'selected':''}>${n}</option>`).join('')}
+            </select>
+          </div>`:`
+          <div class="fg"><label class="fl">Client name (for header)</label>
+            <input type="text" id="sc-client" placeholder="e.g. Ballast Fund LP" value="${G.reportClient||''}">
+          </div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:12px">${G.vendors.length} vendors in current cycle will be included.</div>`}
+          <div class="fg"><label class="fl">Report type</label><select id="sc-rt">
+            <option>Full due diligence report</option>
+            <option>Executive summary</option>
+            <option>SEC exam-ready findings memo</option>
+            <option>Remediation action plan</option>
+            <option>Annual re-assessment report</option>
+          </select></div>
+          <div class="fg"><label class="fl">Regulatory framework</label><select id="sc-reg">
+            <option>All applicable (Reg S-P, SEC Cyber, IA Act)</option>
+            <option>Reg S-P §248.30 (Safeguards Rule)</option>
+            <option>SEC Cybersecurity Rule (2023)</option>
+            <option>Investment Advisers Act §206(4)</option>
+            <option>FINRA Rule 4370 (BCP)</option>
+          </select></div>
+          ${mode==='single'?`
+          <div class="fg">
+            <label class="fl">Saved documents for this vendor</label>
+            <div id="sc-saved-docs" style="margin-bottom:8px"><div class="text-xs text-muted">Loading saved documents...</div></div>
+            <label class="fl" style="margin-top:8px">Paste additional document content</label>
+            <textarea id="sc-doc-content" style="min-height:80px" placeholder="Paste any additional materials not already saved to the vendor record.">${G.reportDocContent||''}</textarea>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">Check saved documents to include them as evidence. The AI cites specific text from everything provided.</div>
+          </div>`:''}
+          <div class="fg"><label class="fl">Additional reviewer notes or concerns</label>
+            <textarea id="sc-ctx" placeholder="Specific concerns, observations from site visits, prior year findings, context the AI should factor in...">${G.reportCtx||''}</textarea>
+          </div>
+          <button class="btn btn-dk" style="width:100%;margin-top:4px" onclick="genReport()">Generate AI report</button>
+        </div>
+        ${mode==='single' && sel ? `
+        <div class="card">
+          <div class="card-title">Evidence sources for this report</div>
+          ${evidenceSources.length ? evidenceSources.map(s=>`
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+              <span style="color:var(--green)">✓</span><span>${s}</span>
+            </div>`).join('') : ''}
+          <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;color:${G.reportDocContent?'var(--green)':'var(--amber)'}">
+            <span>${G.reportDocContent?'✓':'⚠'}</span>
+            <span>${G.reportDocContent?'RFI/document content pasted above (' + (G.reportDocContent||'').length + ' chars)':'No RFI or document content pasted — AI will note absence of materials'}</span>
+          </div>
+          <div style="margin-top:10px;font-size:11px;color:var(--text3);line-height:1.6">
+            <strong>How scoring works:</strong> The AI applies the Pine scoring matrix weights for the "${selVendor?.category||'Other'}" category against the document content and questionnaire answers above. Each domain is scored 1–5 based on what the materials demonstrate. A score of 0 means no supporting materials were provided for that domain.
+          </div>
+        </div>` : ''}
+      </div>
+      <div>
+        <div class="ai-panel" style="min-height:300px">
+          <div class="ai-hdr">
+            <span class="ai-title">Generated report</span>
+            ${G.aiOutputs['report']?`
+              <button class="btn btn-sm" style="margin-left:6px" onclick="copyAI()">Copy</button>
+              <button class="btn btn-sm btn-grn" style="margin-left:4px" onclick="printReport()">Download PDF</button>
+            `:''}
+          </div>
+          <div class="ai-body" id="sc-ai-out">${G.aiOutputs['report']||'<span class="text-muted">Select a vendor, paste their RFI or completed questionnaire content above, then click "Generate AI report". The AI will score each domain based on what the materials actually demonstrate and cite specific evidence from the documents.</span>'}</div>
+        </div>
+        <div class="card" style="margin-top:0">
+          <div class="card-title" style="font-size:12px">What the AI reviews per domain</div>
+          ${[
+            ['Compliance & Legal','Regulatory filings, legal attestations, complaint history, Code of Ethics, whistleblower policy, organizational changes'],
+            ['Operational Risk','SOC 1/2 reports, SSAE-18, internal control disclosures, audit opinions, operational incidents'],
+            ['Information Security','Cybersecurity policy, penetration test reports, breach history, MFA implementation, patching cadence, cyber insurance'],
+            ['Privacy & Access Control','Data handling procedures, access control logs, MFA for remote access, AI governance policy, subprocessor agreements'],
+            ['Third-Party Oversight','Vendor management program, subcontractor list, fourth-party risk controls, oversight documentation'],
+            ['Documentation','Completeness of RFI responses, quality of supporting attachments, responsiveness to requests'],
+          ].map(([d,criteria])=>`
+            <div style="padding:7px 0;border-bottom:1px solid var(--border)">
+              <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:2px">${d}</div>
+              <div style="font-size:11px;color:var(--text3);line-height:1.5">${criteria}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="pdf-report" id="pdf-area"></div>`;
+
+  // Save doc content on input
+  setTimeout(async ()=>{
+    const el2 = document.getElementById('sc-doc-content');
+    if(el2) el2.addEventListener('input', ()=>{ G.reportDocContent = el2.value; });
+    const ctx2 = document.getElementById('sc-ctx');
+    if(ctx2) ctx2.addEventListener('input', ()=>{ G.reportCtx = ctx2.value; });
+    // Load saved docs for selected vendor
+    if(sel && mode==='single') {
+      const sv = G.vendors.find(v=>v.name===sel);
+      const container = document.getElementById('sc-saved-docs');
+      if(sv && container) {
+        const {data} = await sb.from('vendor_documents').select('*').eq('vendor_id',sv.id).order('uploaded_at',{ascending:false});
+        const docs = data||[];
+        if(!docs.length) {
+          container.innerHTML = '<div class="text-xs text-muted">No documents saved for this vendor yet. <span style="color:var(--blue);cursor:pointer;text-decoration:underline" onclick="showView(\'documents\',document.getElementById(\'nav-documents\'))">Go to Document Review to upload →</span></div>';
+        } else {
+          container.innerHTML = '<div class="text-xs text-muted" style="margin-bottom:6px">Check documents to include as evidence in this report:</div>' +
+            docs.map(function(d) {
+              return '<label style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px">' +
+                '<input type="checkbox" data-content="' + encodeURIComponent((d.content_text||'').substring(0,8000)) + '" onchange="updateScReportDocs()" style="margin-top:2px;flex-shrink:0">' +
+                '<div><div style="font-weight:500">' + d.document_type + '</div>' +
+                '<div style="color:var(--text3)">' + (d.filename||'Pasted') + ' · ' + new Date(d.uploaded_at).toLocaleDateString() + ' · ' + (d.content_text||'').length.toLocaleString() + ' chars' + (d.ai_analysis?' · AI analysis saved':'') + '</div></div>' +
+                '</label>';
+            }).join('');
+        }
+      }
+    }
+  }, 0);
+}
+
+function printReport() {
+  const content = G.aiOutputs['report'] || '';
+  if(!content){ alert('Generate a report first.'); return; }
+  const mode = G.reportMode || 'single';
+  const vendorName = G.scorecardVendor || 'All Vendors';
+  const clientName = mode==='portfolio' ? (document.getElementById('sc-client')?.value || G.reportClient || '') : '';
+  const pdfArea = document.getElementById('pdf-area');
+  if(!pdfArea) return;
+  pdfArea.innerHTML = `
+    <div class="pdf-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:20px;font-weight:600;color:#1E3A5F;letter-spacing:-.02em">Pine Advisor Solutions</div>
+          <div style="font-size:13px;color:#2E6DA4;margin-top:2px">Vendor Due Diligence — ${G.activeCycle?.year} Compliance Report</div>
+        </div>
+        <div style="text-align:right;font-size:11px;color:#666">
+          <div>Generated: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</div>
+          <div>Prepared by: ${G.profile?.full_name||G.user?.email||'Pine Advisor Solutions'}</div>
+          <div style="margin-top:4px;font-style:italic">Confidential — Not for distribution</div>
+        </div>
+      </div>
+      ${clientName?`<div style="margin-top:12px;padding:8px 12px;background:#E8F0FA;border-radius:6px;font-size:12px"><strong>Client:</strong> ${clientName}</div>`:''}
+    </div>
+    <div class="pdf-section">
+      <div class="pdf-section-title">Vendor${mode==='portfolio'?'s':''}: ${mode==='portfolio'?'Portfolio Review':vendorName}</div>
+      <table class="pdf-meta-table" style="width:100%;border-collapse:collapse">
+        <tr><td>Cycle year</td><td>${G.activeCycle?.year}</td></tr>
+        <tr><td>Regulatory framework</td><td>${document.getElementById('sc-reg')?.value||'All applicable'}</td></tr>
+        <tr><td>Report type</td><td>${document.getElementById('sc-rt')?.value||'Full due diligence report'}</td></tr>
+        ${mode==='single'&&G.vendors.find(v=>v.name===vendorName)?`
+        <tr><td>Vendor category</td><td>${G.vendors.find(v=>v.name===vendorName)?.category||'—'}</td></tr>
+        <tr><td>Risk tier</td><td>${G.vendors.find(v=>v.name===vendorName)?.risk_tier||'Unscored'}</td></tr>
+        <tr><td>DD status</td><td>${G.vendors.find(v=>v.name===vendorName)?.dd_status||'—'}</td></tr>
+        `:''}
+        ${mode==='portfolio'?`<tr><td>Total vendors reviewed</td><td>${G.vendors.length}</td></tr>`:''}
+      </table>
+    </div>
+    <div class="pdf-section">
+      <div class="pdf-section-title">Report findings</div>
+      <div class="ai-body" style="border:none;padding:0;background:none">${content}</div>
+    </div>
+    <div style="margin-top:32px;padding-top:16px;border-top:2px solid #1E3A5F;font-size:10px;color:#666">
+      This report was generated by VendorGuard RIA, operated by Pine Advisor Solutions. It is intended for internal compliance use only and should be maintained in the firm's vendor due diligence files. This report does not constitute legal advice.
+    </div>`;
+  setTimeout(()=>window.print(), 100);
+}
+
+
+// ══════════════════════════════════════════════════════════
+// SCORING RULES (admin-editable per category)
+// ══════════════════════════════════════════════════════════
+function renderScoring(el) {
+  if(G.profile?.role!=='admin'){el.innerHTML=`<div class="empty"><div class="empty-title">Admin access only</div></div>`;return;}
+  const DOMAINS = [
+    {key:'compliance_legal',      label:'Compliance & Legal'},
+    {key:'operational_risk',      label:'Operational Risk & Controls'},
+    {key:'information_security',  label:'Information Security'},
+    {key:'privacy_access',        label:'Privacy & Access Control'},
+    {key:'third_party_oversight', label:'Third-Party Oversight'},
+    {key:'documentation',         label:'Documentation & Transparency'},
+  ];
+  el.innerHTML=`
+    <div style="background:var(--bbg);border:1px solid #b5d4f4;border-radius:var(--rs);padding:12px 14px;font-size:12px;color:var(--btext);margin-bottom:16px;line-height:1.7">
+      <strong>Category-specific scoring weights</strong> — each row must total 100%. Changes save immediately and are used in all future AI scoring. The AI will show which weights were applied when scoring a vendor.
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th style="min-width:160px">Category</th>
+        ${DOMAINS.map(d=>`<th style="min-width:90px;text-align:center">${d.label.split(' ')[0]}<br><span style="font-weight:400;font-size:9px">${d.label.split(' ').slice(1).join(' ')}</span></th>`).join('')}
+        <th style="text-align:center">Total</th>
+        <th></th>
+      </tr></thead>
+      <tbody>
+      ${Object.keys(G.rulesets).length ? Object.values(G.rulesets).sort((a,b)=>a.category.localeCompare(b.category)).map(r=>{
+        const total = DOMAINS.reduce((s,d)=>s+(r[d.key]||0),0);
+        const ok = total===100;
+        return `<tr id="rs-row-${r.category.replace(/[^a-z]/gi,'_')}">
+          <td style="font-weight:500;font-size:12px">${r.category}</td>
+          ${DOMAINS.map(d=>`<td style="text-align:center;padding:6px 8px">
+            <input type="number" min="0" max="100" value="${r[d.key]||0}"
+              style="width:56px;text-align:center;padding:4px 6px;font-size:12px;font-family:var(--m)"
+              onchange="updateRulesetField('${r.category}','${d.key}',this.value,this)"
+              data-cat="${r.category}" data-field="${d.key}">
+          </td>`).join('')}
+          <td style="text-align:center;font-family:var(--m);font-size:12px;font-weight:500;color:${ok?'var(--green)':'var(--red)'}" id="rs-total-${r.category.replace(/[^a-z]/gi,'_')}">${total}%</td>
+          <td style="padding:6px 10px"><button class="btn btn-sm btn-grn" onclick="saveRuleset('${r.category}')">Save</button></td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text3)">Loading rulesets...</td></tr>'}
+      </tbody>
+    </table></div></div>
+    <div class="text-sm text-muted" style="margin-top:12px">Each row must total exactly 100%. The "Save" button saves that category's weights to the database.</div>`;
+}
+
+function updateRulesetField(category, field, value, inputEl) {
+  if(!G.rulesets[category]) return;
+  G.rulesets[category][field] = parseInt(value)||0;
+  // Recalculate total for this row
+  const DKEYS = ['compliance_legal','operational_risk','information_security','privacy_access','third_party_oversight','documentation'];
+  const total = DKEYS.reduce((s,k)=>s+(G.rulesets[category][k]||0),0);
+  const safeKey = category.replace(/[^a-z]/gi,'_');
+  const totalEl = document.getElementById('rs-total-'+safeKey);
+  if(totalEl){ totalEl.textContent=total+'%'; totalEl.style.color=total===100?'var(--green)':'var(--red)'; }
+}
+
+async function saveRuleset(category) {
+  const rs = G.rulesets[category];
+  if(!rs){ alert('Ruleset not found.'); return; }
+  const DKEYS = ['compliance_legal','operational_risk','information_security','privacy_access','third_party_oversight','documentation'];
+  const total = DKEYS.reduce((s,k)=>s+(rs[k]||0),0);
+  if(total!==100){ alert(`Weights for ${category} total ${total}% — must equal exactly 100%.`); return; }
+  await sb.from('scoring_rulesets').upsert({
+    category, ...rs, updated_by: G.user.id, updated_at: new Date().toISOString()
+  },{onConflict:'category'});
+  await logAudit(`updated scoring ruleset for ${category}`,'scoring_rulesets');
+  toast(`${category} scoring weights saved`);
+}
+
+// ══════════════════════════════════════════════════════════
+// ARCHIVE
+// ══════════════════════════════════════════════════════════
+function renderArchive(el) {
+  if(!G.cycles.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📁</div><div class="empty-title">No archived cycles yet</div><div class="text-sm text-muted">Click "New cycle" on the dashboard to archive the current year.</div></div>`;return;}
+  el.innerHTML=`<div class="text-sm text-muted" style="margin-bottom:14px">All VDD cycles — click a year to view. Archived cycles are read-only.</div>
+  ${G.cycles.map(c=>`
+    <div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="flex:1"><div style="font-size:15px;font-weight:600">${c.year} VDD Cycle</div>
+      <div class="text-sm text-muted">${c.archived?'Archived':'Active'} · Created ${new Date(c.created_at).toLocaleDateString()}</div></div>
+      <div class="flex gap8 aic">
+        ${c.archived?'<span class="badge b-gr">Archived</span>':'<span class="badge b-g">Active</span>'}
+        <button class="btn btn-sm" onclick="switchCycle('${c.id}');showView('vendors',document.getElementById('nav-vendors'))">View vendors</button>
+      </div>
+    </div>`).join('')}`;
+}
+
+// ══════════════════════════════════════════════════════════
+// VENDOR CRUD
+// ══════════════════════════════════════════════════════════
+function openAddModal(){
+  G.editVendorId=null;
+  document.getElementById('v-modal-title').textContent='Add vendor';
+  document.getElementById('v-edit-id').value='';
+  ['v-name','v-due','v-clients','v-services','v-cname','v-ctitle','v-cemail','v-cphone','v-reviewer','v-notes','v-w-collect-due','v-w-review-due','v-w-approve-due'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  ['v-cat','v-received','v-ddstatus','v-tier','v-w-collect','v-w-review','v-w-approve'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('v-score').value='';
+  populateAssigneeSelects();
+  openModal('vendor-modal');
+}
+
+function openEditModal(id){
+  const v=G.vendors.find(x=>x.id===id);if(!v)return;
+  G.editVendorId=id;
+  document.getElementById('v-modal-title').textContent='Edit vendor';
+  document.getElementById('v-edit-id').value=id;
+  document.getElementById('v-name').value=v.name||'';
+  document.getElementById('v-cat').value=v.category||'';
+  document.getElementById('v-due').value=v.materials_due||'';
+  document.getElementById('v-clients').value=v.applicable_clients||'';
+  document.getElementById('v-services').value=v.vendor_services||'';
+  document.getElementById('v-cname').value=v.contact_name||'';
+  document.getElementById('v-ctitle').value=v.contact_title||'';
+  document.getElementById('v-cemail').value=v.contact_email||'';
+  document.getElementById('v-cphone').value=v.contact_phone||'';
+  document.getElementById('v-received').value=v.materials_received||'';
+  document.getElementById('v-ddstatus').value=v.dd_status||'';
+  document.getElementById('v-tier').value=v.risk_tier||'';
+  document.getElementById('v-score').value=v.risk_score||'';
+  document.getElementById('v-reviewer').value=v.reviewer||'';
+  document.getElementById('v-notes').value=v.notes||'';
+  populateAssigneeSelects();
+  // Set workflow assignees (need to find user IDs from names)
+  const findUserId=(name)=>G.users.find(u=>u.full_name===name||u.email===name)?.id||'';
+  document.getElementById('v-w-collect').value=findUserId(v.collection_assignee)||'';
+  document.getElementById('v-w-review').value=findUserId(v.review_assignee)||'';
+  document.getElementById('v-w-approve').value=findUserId(v.approval_assignee)||'';
+  document.getElementById('v-w-collect-due').value=v.collection_due||'';
+  document.getElementById('v-w-review-due').value=v.review_due||'';
+  document.getElementById('v-w-approve-due').value=v.approval_due||'';
+  openModal('vendor-modal');
+}
+
+async function saveVendor(){
+  if(DEMO_MODE){toast('Demo mode — vendor saves are disabled','amber');return;}
+  const name=document.getElementById('v-name').value.trim();
+  if(!name){alert('Vendor name is required.');return;}
+  const id=document.getElementById('v-edit-id').value;
+  const tier=document.getElementById('v-tier').value;
+  const score=parseInt(document.getElementById('v-score').value)||null;
+  const reviewer=document.getElementById('v-reviewer').value.trim();
+  const vendorData={
+    name,
+    category:document.getElementById('v-cat').value||null,
+    materials_due:document.getElementById('v-due').value||null,
+    applicable_clients:document.getElementById('v-clients').value||null,
+    vendor_services:document.getElementById('v-services').value||null,
+    contact_name:document.getElementById('v-cname').value||null,
+    contact_title:document.getElementById('v-ctitle').value||null,
+    contact_email:document.getElementById('v-cemail').value||null,
+    contact_phone:document.getElementById('v-cphone').value||null,
+    materials_received:document.getElementById('v-received').value||null,
+    dd_status:document.getElementById('v-ddstatus').value||null,
+    risk_tier:tier||null,
+    risk_score:score,
+    notes:document.getElementById('v-notes').value||null,
+    updated_at:new Date().toISOString(),
+  };
+
+  let vendorId=id;
+  if(id){
+    await sb.from('vendors').update(vendorData).eq('id',id);
+    await logAudit(`updated vendor ${name}`,'vendors',id);
+  } else {
+    vendorData.cycle_id=G.activeCycle.id;
+    vendorData.created_by=G.user.id;
+    const {data}=await sb.from('vendors').insert(vendorData).select().single();
+    vendorId=data?.id;
+    await logAudit(`added vendor ${name}`,'vendors',vendorId);
+  }
+
+  // Save workflow assignments
+  if(vendorId){
+    const stages=[
+      {stage:'collection',assignee:document.getElementById('v-w-collect').value,due:document.getElementById('v-w-collect-due').value},
+      {stage:'review',assignee:document.getElementById('v-w-review').value,due:document.getElementById('v-w-review-due').value},
+      {stage:'approval',assignee:document.getElementById('v-w-approve').value,due:document.getElementById('v-w-approve-due').value},
+    ];
+    for(const s of stages){
+      await sb.from('workflow_assignments').upsert({
+        vendor_id:vendorId, stage:s.stage,
+        assigned_to:s.assignee||null,
+        due_date:s.due||null,
+        updated_at:new Date().toISOString(),
+      },{onConflict:'vendor_id,stage'});
+    }
+    // Save score history entry if tier provided
+    if(tier&&!id){
+      await sb.from('score_history').insert({
+        vendor_id:vendorId, cycle_id:G.activeCycle.id,
+        risk_tier:tier, risk_score:score,
+        reviewer_id:G.user.id, reviewer_name:reviewer||G.profile?.full_name,
+      });
+    }
+  }
+
+  closeModal('vendor-modal');
+  await loadVendors();
+  toast(id?`${name} updated`:`${name} added`);
+}
+
+function openDeleteModal(id){
+  const v=G.vendors.find(x=>x.id===id);if(!v)return;
+  G.pendingDeleteId=id;
+  document.getElementById('del-name').textContent=v.name;
+  openModal('delete-modal');
+}
+
+async function confirmDelete(){
+  if(!G.pendingDeleteId)return;
+  const v=G.vendors.find(x=>x.id===G.pendingDeleteId);
+  await sb.from('vendors').delete().eq('id',G.pendingDeleteId);
+  await logAudit(`deleted vendor ${v?.name||G.pendingDeleteId}`,'vendors',G.pendingDeleteId);
+  G.pendingDeleteId=null;
+  closeModal('delete-modal');
+  await loadVendors();
+  toast('Vendor deleted');
+}
+
+function goDetail(id){G.detailVendorId=id;showView('detail',null);document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));}
+
+async function logScore(vendorId){
+  const tier=document.getElementById('dl-tier')?.value;
+  const score=parseInt(document.getElementById('dl-score')?.value)||null;
+  const reviewer=document.getElementById('dl-reviewer')?.value||G.profile?.full_name;
+  if(!tier){alert('Select a risk tier.');return;}
+  await sb.from('vendors').update({risk_tier:tier,risk_score:score,updated_at:new Date().toISOString()}).eq('id',vendorId);
+  await sb.from('score_history').insert({vendor_id:vendorId,cycle_id:G.activeCycle.id,risk_tier:tier,risk_score:score,reviewer_id:G.user.id,reviewer_name:reviewer});
+  await logAudit(`logged score for vendor`,'vendors',vendorId);
+  await loadVendors();
+  toast('Score saved');
+}
+
+async function updateStageStatus(vendorId){
+  const stage=document.getElementById('stage-sel')?.value;
+  const status=document.getElementById('stage-status-sel')?.value;
+  if(!stage){alert('Select a stage.');return;}
+  await sb.from('workflow_assignments').upsert({vendor_id:vendorId,stage,status,updated_at:new Date().toISOString()},{onConflict:'vendor_id,stage'});
+  await logAudit(`updated ${stage} stage status to ${status}`,'workflow_assignments',vendorId);
+  await loadVendors();
+  toast('Stage updated');
+}
+
+async function saveFromQ(){
+  const name=document.getElementById('q-name')?.value.trim();
+  if(!name){alert('Enter a vendor name first.');return;}
+  const vendorData={name,category:document.getElementById('q-cat')?.value||'Other',cycle_id:G.activeCycle.id,created_by:G.user.id};
+  await sb.from('vendors').insert(vendorData);
+  await logAudit(`added vendor ${name} via questionnaire`,'vendors');
+  G.qAnswers={};
+  await loadVendors();
+  showView('vendors',document.getElementById('nav-vendors'));
+  toast(`${name} added to registry`);
+}
+
+// ══════════════════════════════════════════════════════════
+// CYCLE MANAGEMENT
+// ══════════════════════════════════════════════════════════
+function openNewCycleModal(){
+  const nextY=Math.max(...G.cycles.map(c=>c.year),new Date().getFullYear())+1;
+  document.getElementById('new-cycle-year').value=nextY;
+  openModal('cycle-modal');
+}
+
+async function startNewCycle(){
+  const newY=parseInt(document.getElementById('new-cycle-year').value);
+  if(!newY||newY<2020){alert('Enter a valid year.');return;}
+  // Archive current
+  await sb.from('vdd_cycles').update({archived:true}).eq('id',G.activeCycle.id);
+  // Create new cycle
+  const {data:newCycle}=await sb.from('vdd_cycles').insert({year:newY,archived:false,created_by:G.user.id}).select().single();
+  // Copy vendors
+  const toInsert=G.vendors.map(v=>({
+    cycle_id:newCycle.id, name:v.name, category:v.category,
+    contact_name:v.contact_name, contact_title:v.contact_title,
+    contact_email:v.contact_email, contact_phone:v.contact_phone,
+    vendor_services:v.vendor_services, applicable_clients:v.applicable_clients,
+    created_by:G.user.id,
+  }));
+  if(toInsert.length)await sb.from('vendors').insert(toInsert);
+  await logAudit(`started new VDD cycle ${newY}`,'vdd_cycles',newCycle.id);
+  closeModal('cycle-modal');
+  await loadCycles();
+  await loadVendors();
+  toast(`${newY} cycle started`);
+}
+
+// ══════════════════════════════════════════════════════════
+// BULK EDIT
+// ══════════════════════════════════════════════════════════
+function toggleSel(id,checked){if(!G.selectedIds)G.selectedIds=new Set();checked?G.selectedIds.add(id):G.selectedIds.delete(id);renderView('vendors');}
+function toggleSelectAll(checked,ids){if(!G.selectedIds)G.selectedIds=new Set();ids.forEach(id=>checked?G.selectedIds.add(id):G.selectedIds.delete(id));renderView('vendors');}
+
+async function bulkUpdate(field,value){
+  if(!value||!G.selectedIds?.size)return;
+  const ids=[...G.selectedIds];
+  await sb.from('vendors').update({[field]:value,updated_at:new Date().toISOString()}).in('id',ids);
+  await logAudit(`bulk updated ${field} to ${value} for ${ids.length} vendors`);
+  await loadVendors();
+  toast(`Updated ${field.replace('_',' ')} for ${ids.length} vendor${ids.length!==1?'s':''}`);
+}
+
+// ══════════════════════════════════════════════════════════
+// EXCEL IMPORT
+// ══════════════════════════════════════════════════════════
+function openImportModal(){G.importRows=[];document.getElementById('import-preview').style.display='none';document.getElementById('import-confirm-btn').style.display='none';document.getElementById('import-file').value='';openModal('import-modal');}
+function handleImportDrop(e){e.preventDefault();const f=e.dataTransfer.files[0];if(f)processImportFile(f);}
+function handleImportFile(e){const f=e.target.files[0];if(f)processImportFile(f);}
+
+function processImportFile(file){
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+      if(rows.length<2){alert('File appears empty or only has headers.');return;}
+      G.importRows=[];const warnings=[];
+      const dataRows=rows.slice(1).filter(r=>r.some(c=>String(c).trim()!==''));
+      dataRows.forEach((row,i)=>{
+        const name=String(row[0]||'').trim();
+        const contact=String(row[1]||'').trim();
+        const clients=String(row[2]||'').trim();
+        const services=String(row[3]||'').trim();
+        const notes=String(row[4]||'').trim();
+        if(!name){warnings.push(`Row ${i+2}: skipped — no vendor name.`);return;}
+        if(G.vendors.find(v=>v.name.toLowerCase()===name.toLowerCase())){warnings.push(`Row ${i+2}: "${name}" already exists — will be skipped.`);return;}
+        let cname=contact,cemail='';
+        const em=contact.match(/([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/);
+        if(em){cemail=em[1];cname=contact.replace(em[0],'').replace(/[,;\-–—]+/g,'').trim();}
+        G.importRows.push({name,cname,cemail,clients,services,notes});
+      });
+      document.getElementById('import-rows').innerHTML=G.importRows.map(r=>`<tr>
+        <td style="padding:8px 10px;border-bottom:1px solid var(--border);font-weight:500;font-size:12px">${r.name}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2)">${r.cname||'—'}${r.cemail?`<br><span style="color:var(--blue)">${r.cemail}</span>`:''}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);max-width:140px">${r.services||'—'}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);max-width:140px">${r.notes||'—'}</td>
+      </tr>`).join('');
+      document.getElementById('import-summary').innerHTML=`<span style="color:var(--green)">✓ ${G.importRows.length} vendor${G.importRows.length!==1?'s':''} ready to import</span>${dataRows.length-G.importRows.length>0?` <span style="color:var(--amber);margin-left:10px">⚠ ${dataRows.length-G.importRows.length} skipped</span>`:''}`;
+      document.getElementById('import-warnings').innerHTML=warnings.map(w=>`<div>⚠ ${w}</div>`).join('');
+      document.getElementById('import-preview').style.display='block';
+      document.getElementById('import-confirm-btn').style.display=G.importRows.length>0?'inline-flex':'none';
+    }catch(err){alert('Could not read file: '+err.message);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+async function confirmImport(){
+  if(!G.importRows.length)return;
+  const toInsert=G.importRows.filter(r=>!G.vendors.find(v=>v.name.toLowerCase()===r.name.toLowerCase())).map(r=>({
+    cycle_id:G.activeCycle.id, created_by:G.user.id,
+    name:r.name, category:'Other',
+    contact_name:r.cname||null, contact_email:r.cemail||null,
+    applicable_clients:r.clients||null, vendor_services:r.services||null,
+    notes:r.notes||null,
+  }));
+  if(toInsert.length)await sb.from('vendors').insert(toInsert);
+  await logAudit(`imported ${toInsert.length} vendors via Excel`);
+  closeModal('import-modal');
+  G.importRows=[];
+  await loadVendors();
+  toast(`✓ ${toInsert.length} vendor${toInsert.length!==1?'s':''} imported`);
+}
+
+
+// ══════════════════════════════════════════════════════════
+// EMAIL OUTREACH
+// ══════════════════════════════════════════════════════════
+const EMAIL_TEMPLATES = {
+  initial_outreach: (vendorName, contactName, year) => ({
+    subject: `${year} Vendor Due Diligence Request — Action Required`,
+    body: `Dear ${contactName||'VDD Contact'},
+
+Pine Advisor Solutions is conducting its annual ${year} Vendor Due Diligence (VDD) review program on behalf of our registered investment adviser clients. As part of this process, we are requesting that ${vendorName} complete our standard due diligence questionnaire and provide supporting documentation.
+
+Please complete and return the following by [DUE DATE]:
+
+1. Completed VDD questionnaire (attached / link to follow)
+2. Most recent SOC 1 or SOC 2 Type II audit report (SSAE-18)
+3. Current cyber insurance certificate
+4. Business continuity / disaster recovery plan summary
+
+This information is required under our clients' regulatory obligations as SEC-registered investment advisers, including Regulation S-P (§248.30) and the SEC's cybersecurity risk management rules.
+
+If you have any questions, please contact us directly at vendordd@pineadvisorsolutions.com.
+
+Thank you for your prompt attention to this request.
+
+Best regards,
+Pine Advisor Solutions
+Vendor Due Diligence Program
+vendordd@pineadvisorsolutions.com`
+  }),
+  follow_up: (vendorName, contactName, year) => ({
+    subject: `FOLLOW UP: ${year} Vendor Due Diligence Materials — Outstanding`,
+    body: `Dear ${contactName||'VDD Contact'},
+
+This is a follow-up to our previous correspondence regarding the ${year} Vendor Due Diligence review for ${vendorName}.
+
+We have not yet received the requested materials. As a reminder, completion of this review is required to maintain your status as an approved vendor for our SEC-registered investment adviser clients.
+
+Outstanding items typically include:
+• Completed VDD questionnaire
+• SOC 1 or SOC 2 Type II audit report
+• Cyber insurance certificate
+• Business continuity plan summary
+
+Please provide the outstanding materials at your earliest convenience. If you are unable to provide any of the requested items, please let us know so we can document the reason.
+
+If you have already sent these materials, please disregard this reminder.
+
+Best regards,
+Pine Advisor Solutions
+Vendor Due Diligence Program
+vendordd@pineadvisorsolutions.com`
+  }),
+};
+
+async function sendVendorEmail(vendorId, emailType) {
+  const v = G.vendors.find(x=>x.id===vendorId);
+  if(!v){ alert('Vendor not found.'); return; }
+  if(!v.contact_email){ alert(`No email address on file for ${v.name}. Edit the vendor to add a contact email first.`); return; }
+  const template = EMAIL_TEMPLATES[emailType](v.name, v.contact_name, G.activeCycle?.year);
+  const confirmed = confirm(`Send ${emailType==='initial_outreach'?'initial outreach':'follow-up reminder'} to ${v.contact_email}?\n\nSubject: ${template.subject}`);
+  if(!confirmed) return;
+  try {
+    const resp = await fetch('/api/email', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ to: v.contact_email, subject: template.subject, body: template.body, vendorName: v.name })
+    });
+    const data = await resp.json();
+    if(data.warning) {
+      // Placeholder mode — email API key not set yet
+      toast('Email logged (placeholder mode — set RESEND_API_KEY in Vercel to send for real)', 'amber');
+    } else {
+      toast(`Email sent to ${v.contact_email}`);
+    }
+    // Log to Supabase email_log
+    await sb.from('email_log').insert({
+      vendor_id: vendorId, vendor_name: v.name,
+      recipient_email: v.contact_email, email_type: emailType,
+      subject: template.subject, body: template.body,
+      sent_by: G.user.id,
+    });
+    await logAudit(`sent ${emailType} email to ${v.contact_email}`,'email_log',vendorId);
+    renderView('detail');
+  } catch(e) { alert('Error sending email: '+e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+// AI FUNCTIONS
+// ══════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════
+// QUESTIONNAIRE MANAGEMENT
+// ══════════════════════════════════════════════════════════
+async function selectQVendor(vendorName) {
+  G.qVendor = vendorName;
+  G.qAnswers = {};
+  G.qNotes = '';
+  G.aiOutputs['intake'] = '';
+  if(!vendorName){ renderView('intake'); return; }
+
+  if(DEMO_MODE) {
+    const v = G.vendors.find(x=>x.name===vendorName);
+    if(v && G.demoQAnswers[v.id]) {
+      G.qAnswers = G.demoQAnswers[v.id];
+      G.vendorQResponses[vendorName] = { updated: 'Pre-loaded (demo)' };
+    }
+    renderView('intake');
+    return;
+  }
+
+  const v = G.vendors.find(x=>x.name===vendorName);
+  if(v) {
+    const {data} = await sb.from('vendor_questionnaire_responses')
+      .select('*').eq('vendor_id',v.id).eq('cycle_id',G.activeCycle?.id).single();
+    if(data?.responses) {
+      G.qAnswers = data.responses.answers || {};
+      G.qNotes = data.responses.notes || '';
+      G.vendorQResponses[vendorName] = { updated: new Date(data.updated_at).toLocaleDateString() };
+    }
+  }
+  renderView('intake');
+}
+
+
+async function saveQAnswers() {
+  if(DEMO_MODE){toast('Demo mode — questionnaire saves are disabled','amber');return;}
+  const venName = G.qVendor;
+  if(!venName){ alert('Select a vendor first.'); return; }
+  const v = G.vendors.find(x=>x.name===venName);
+  if(!v){ alert('Vendor not found.'); return; }
+  const notes = document.getElementById('q-notes')?.value || '';
+  G.qNotes = notes;
+
+  const responses = { answers: G.qAnswers, notes };
+  const {error} = await sb.from('vendor_questionnaire_responses').upsert({
+    vendor_id: v.id, vendor_name: venName, cycle_id: G.activeCycle?.id,
+    responses,
+    completed_by: G.user?.id,
+    completed_by_name: G.profile?.full_name||G.user?.email,
+    updated_at: new Date().toISOString(),
+  }, {onConflict: 'vendor_id,cycle_id'});
+
+  if(error){ alert('Error saving: '+error.message); return; }
+  G.vendorQResponses[venName] = { updated: new Date().toLocaleDateString() };
+  await logAudit('saved questionnaire responses for '+venName,'vendor_questionnaire_responses',v.id);
+  toast('Questionnaire answers saved for '+venName);
+  renderView('intake');
+}
+
+function clearQAnswers() {
+  if(!confirm('Clear all questionnaire answers for this vendor?')) return;
+  G.qAnswers = {};
+  G.qNotes = '';
+  G.aiOutputs['intake'] = '';
+  renderView('intake');
+}
+
+async function loadVendorQAnswers(vendorId, vendorName) {
+  // Helper: load Q answers for a vendor for use in AI prompts
+  if(G.vendorQResponses[vendorName]?.answers) return G.vendorQResponses[vendorName].answers;
+  const {data} = await sb.from('vendor_questionnaire_responses')
+    .select('responses').eq('vendor_id',vendorId).eq('cycle_id',G.activeCycle?.id).single();
+  return data?.responses?.answers || null;
+}
+
+
+async function scoreQ(){
+  const name = document.getElementById('q-name')?.value || 'this vendor';
+  const cat  = document.getElementById('q-cat')?.value  || 'Other';
+  const notes= document.getElementById('q-notes')?.value|| '';
+  const ans  = Object.entries(G.qAnswers).map(([k,v])=>`${k}: ${v}`).join('\n')||'No answers selected';
+  const rs   = getRuleset(cat);
+  setLoading('q-ai-out');
+  const btn=document.getElementById('q-score-btn');if(btn){btn.disabled=true;btn.textContent='Analyzing...';}
+  try{
+    const r = await callClaude(`Pine Advisor Solutions VDD ${G.activeCycle?.year} — risk assessment.
+Vendor: ${name} | Category: ${cat}
+${notes?'Additional notes: '+notes:''}
+
+Questionnaire responses:
+${ans}
+
+SCORING MATRIX for category "${cat}" (weights set by Pine Advisor Solutions):
+- Compliance & Legal:      ${rs.compliance_legal}%
+- Operational Risk:        ${rs.operational_risk}%
+- Information Security:    ${rs.information_security}%
+- Privacy & Access Control:${rs.privacy_access}%
+- Third-Party Oversight:   ${rs.third_party_oversight}%
+- Documentation:           ${rs.documentation}%
+Total must equal 100%.
+
+Score each domain 1–5:
+1=Unacceptable · 2=Poor · 3=Adequate · 4=Good · 5=Excellent
+
+AUTO-ESCALATION RED FLAGS (flag if any apply):
+- No SOC 1/2 when handling PII
+- Data breach in past 12 months with inadequate response
+- No MFA or encryption
+- Refusal to complete questionnaire
+
+Respond in this exact structure:
+
+### Risk tier & composite score
+State: [Critical / High / Medium / Low] — [score]/100
+Show your weighted calculation explicitly, e.g. "(3 × 25%) + (4 × 20%) + ..."
+
+### Domain-by-domain scoring
+For each of the 6 domains use this exact format:
+**[Domain name] — [score]/5 → weighted [X] points**
+- Answer on record: "[exact answer selected from questionnaire]" *(Question [number])*
+- Reasoning: [why this specific answer leads to this score — be explicit]
+- Regulatory citation: [specific rule section, e.g. Reg S-P §248.30(a)(1)]
+- Evidence gap: [what document or attestation would be needed to score higher]
+
+### Red flags identified
+List any auto-escalation triggers found, or state "None identified"
+
+### SEC regulatory citations
+List every specific rule implicated with section number
+
+### Required documents to collect before finalizing
+Numbered list
+
+### Recommended review frequency
+Based on risk tier`);
+    G.aiOutputs['intake'] = r;
+    document.getElementById('q-ai-out').textContent = r;
+
+    // Parse risk tier and score from AI output and save to vendor record
+    if(G.qVendor) {
+      const v = G.vendors.find(x=>x.name===G.qVendor);
+      if(v) {
+        // Extract tier: look for "Critical / High / Medium / Low" in the output
+        const tierMatch = r.match(/\b(Critical|High|Medium|Low)\b.*?—.*?(\d{1,3})\s*\/\s*100/i)
+                       || r.match(/Risk tier.*?:\s*(Critical|High|Medium|Low)/i)
+                       || r.match(/###.*score[\s\S]*?(Critical|High|Medium|Low)/i);
+        const scoreMatch = r.match(/(\d{1,3})\s*\/\s*100/);
+        const tier = tierMatch ? tierMatch[1].charAt(0).toUpperCase()+tierMatch[1].slice(1).toLowerCase() : null;
+        const score = scoreMatch ? parseInt(scoreMatch[1]) : null;
+
+        if(tier && ['Critical','High','Medium','Low'].includes(tier)) {
+          await sb.from('vendors').update({
+            risk_tier: tier,
+            risk_score: score,
+            dd_status: 'In progress',
+            updated_at: new Date().toISOString(),
+          }).eq('id', v.id);
+          await logAudit('AI scored '+G.qVendor+' as '+tier+' ('+score+'/100)','vendors',v.id);
+          await loadVendors();
+          toast(G.qVendor+' scored: '+tier+' ('+score+'/100)');
+        }
+      }
+      await saveQAnswers();
+    }
+  }catch(e){ document.getElementById('q-ai-out').textContent = 'Error: '+e.message; }
+  if(btn){btn.disabled=false;btn.textContent='AI score & risk-tier';}
+}
+
+// ══════════════════════════════════════════════════════════
+// DOCUMENT STORAGE
+// ══════════════════════════════════════════════════════════
+async function loadVendorDocs(vendorName) {
+  const v = G.vendors.find(x=>x.name===vendorName);
+  if(!v){ G.vendorDocs=[]; renderView('documents'); return; }
+  G.activeDocVendorId = v.id;
+
+  if(DEMO_MODE) {
+    G.vendorDocs = (G.demoDocLibrary[v.id] || []).map(d=>({
+      ...d, vendor_id: v.id, vendor_name: vendorName,
+      uploaded_at: d.uploaded_at || new Date().toISOString(),
+    }));
+    renderView('documents');
+    return;
+  }
+
+  const {data} = await sb.from('vendor_documents').select('*').eq('vendor_id',v.id).order('uploaded_at',{ascending:false});
+  G.vendorDocs = data||[];
+  renderView('documents');
+}
+
+
+async function saveDocToVendor() {
+  if(DEMO_MODE){toast('Demo mode — document saves are disabled','amber');return;}
+  const venName = document.getElementById('doc-v')?.value || G.docVendor;
+  const docType = document.getElementById('doc-t')?.value || 'Other';
+  if(!venName){ alert('Select a vendor first.'); return; }
+  const v = G.vendors.find(x=>x.name===venName);
+  if(!v){ alert('Vendor not found.'); return; }
+  const text = _docFileContent || document.getElementById('doc-txt')?.value?.trim() || '';
+  const analysis = G.aiOutputs['doc'] || '';
+  if(!text && !analysis){ alert('No content to save. Upload a file or paste text first, then optionally run an analysis.'); return; }
+  // Strip chars that Postgres/Supabase rejects before saving
+  function sanitizeForDb(str) {
+    if(!str) return '';
+    var out = '';
+    for(var i=0;i<str.length;i++){
+      var code = str.charCodeAt(i);
+      // Keep: tab(9), newline(10), CR(13), space-tilde(32-126), extended printable
+      if(code===9||code===10||code===13||(code>=32&&code<=55295)||(code>=57344&&code<=65533)){
+        out += str[i];
+      }
+    }
+    return out;
+  }
+  const {error} = await sb.from('vendor_documents').insert({
+    vendor_id: v.id, vendor_name: venName, cycle_id: G.activeCycle?.id,
+    document_type: docType,
+    filename: _docFileName || (text ? 'Pasted text' : null),
+    content_text: sanitizeForDb(text).substring(0,50000),
+    ai_analysis: sanitizeForDb(analysis).substring(0,20000),
+    uploaded_by: G.user?.id,
+    uploaded_by_name: G.profile?.full_name||G.user?.email,
+  });
+  if(error){ alert('Error saving: '+error.message); return; }
+  await logAudit('saved document "'+docType+'" for '+venName,'vendor_documents',v.id);
+  toast('Document saved to '+venName+' record');
+  await loadVendorDocs(venName);
+}
+
+function viewDocAnalysis(docId) {
+  G.viewingDocId = G.viewingDocId===docId ? null : docId;
+  renderView('documents');
+}
+
+function useDocInReport(docId) {
+  const doc = (G.vendorDocs||[]).find(d=>d.id===docId);
+  if(!doc) return;
+  G.scorecardVendor = doc.vendor_name;
+  G.reportMode = 'single';
+  G.reportDocContent = doc.content_text || '';
+  if(doc.ai_analysis) G.reportCtx = 'Prior document analysis:\n' + doc.ai_analysis.substring(0,1000);
+  toast('"'+doc.document_type+'" loaded into AI report generator');
+  showView('scorecard', document.getElementById('nav-scorecard'));
+}
+
+async function deleteDoc(docId) {
+  if(!confirm('Delete this document from the vendor record? This cannot be undone.')) return;
+  await sb.from('vendor_documents').delete().eq('id',docId);
+  await logAudit('deleted document','vendor_documents',docId);
+  toast('Document deleted');
+  const venName = G.docVendor;
+  if(venName) await loadVendorDocs(venName);
+}
+
+function copyDocOutput() {
+  const el = document.getElementById('doc-ai-out');
+  if(el) navigator.clipboard.writeText(el.textContent).then(()=>toast('Copied'));
+}
+
+function updateScReportDocs() {
+  const checked = document.querySelectorAll('#sc-saved-docs input[type=checkbox]:checked');
+  const texts = [];
+  checked.forEach(cb => { const t=decodeURIComponent(cb.dataset.content||''); if(t) texts.push(t); });
+  G.selectedDocContent = texts.join('\n\n---\n\n');
+}
+
+
+let _docFileContent = null;
+let _docFileName = '';
+
+function handleDocDrop(e) {
+  e.preventDefault();
+  document.getElementById('doc-drop').style.background='';
+  const f = e.dataTransfer.files[0];
+  if(f) processDocFile(f);
+}
+function handleDocFile(e) {
+  const f = e.target.files[0];
+  if(f) processDocFile(f);
+}
+function processDocFile(file) {
+  _docFileName = file.name;
+  document.getElementById('doc-fname').textContent = file.name;
+  document.getElementById('doc-fsize').textContent = (file.size/1024).toFixed(0) + ' KB · ' + file.type;
+  document.getElementById('doc-file-preview').style.display = 'block';
+  const reader = new FileReader();
+  reader.onload = e => { _docFileContent = e.target.result; };
+  // Read as text for txt/docx; for PDF we read as text (best-effort)
+  reader.readAsText(file);
+}
+function clearDocFile() {
+  _docFileContent = null; _docFileName = '';
+  document.getElementById('doc-file-preview').style.display = 'none';
+  document.getElementById('doc-file').value = '';
+}
+function copyDocOutput() {
+  const el = document.getElementById('doc-ai-out');
+  if(el) navigator.clipboard.writeText(el.textContent).then(()=>toast('Copied'));
+}
+
+async function analyzeDoc(){
+  const pasteText = document.getElementById('doc-txt')?.value.trim();
+  const docText = _docFileContent || pasteText;
+  if(!docText){ alert('Upload a file or paste document text first.'); return; }
+  const ven = document.getElementById('doc-v')?.value;
+  const dt = document.getElementById('doc-t')?.value;
+  const source = _docFileContent ? `File: ${_docFileName}` : 'Pasted text';
+  // Pull questionnaire answers for this vendor if available
+  let docQAnswers = '';
+  if(ven) {
+    const vobj = G.vendors.find(x=>x.name===ven);
+    if(vobj) {
+      const {data:qd} = await sb.from('vendor_questionnaire_responses')
+        .select('responses').eq('vendor_id',vobj.id).eq('cycle_id',G.activeCycle?.id).single();
+      if(qd?.responses?.answers && Object.keys(qd.responses.answers).length) {
+        docQAnswers = '\n\nQuestionnaire responses on file for this vendor:\n' +
+          Object.entries(qd.responses.answers).map(([k,v2])=>`  ${k}: ${v2}`).join('\n');
+      }
+    }
+  }
+  setLoading('doc-ai-out');
+  try{
+    const r = await callClaude(`Pine Advisor Solutions VDD ${G.activeCycle?.year} — document review.
+Vendor: ${ven||'unknown'} | Document type: ${dt} | Source: ${source}
+
+Document content (first 4000 chars):
+${docText.substring(0,4000)}
+${docQAnswers}
+
+Apply the Pine VDD review checklist:
+- SOC 1/2 Type II: Unqualified opinion, ≥9 months coverage, no high-risk deviations, CUECs implementable
+- Financials: Positive equity, clean audit opinion, no going-concern language
+- Insurance: Current dates, meets firm threshold, named insured matches vendor
+- BCP/DR: Alternate site documented, annual test evidence, RTO ≤ 24 hours
+- Cyber/Privacy: Framework referenced, pen test <12 months, breach notification SLA, ransomware plan
+
+Provide your response in this exact structure:
+### Document summary
+[2-3 sentences on what the document covers and its period/date]
+
+### Checklist findings
+For each checklist item below, provide:
+PASS ✓ / CONCERN ⚠ / FAIL ✗ — [one sentence finding]
+**Evidence:** "[exact quoted text from the document that supports this rating]" *(note the section, page, or heading where this appears)*
+If no relevant text exists in the document, state: **Evidence:** "Not found in provided materials"
+
+Checklist items to evaluate:
+- SOC 1/2 Type II: Unqualified opinion, ≥9 months coverage, no high-risk deviations
+- Financial stability: Positive equity, clean audit, no going-concern language
+- Insurance: Current dates, meets threshold, named insured matches vendor
+- BCP/DR: Alternate site documented, annual test evidence, RTO ≤ 24 hours
+- Cyber/Privacy: Framework referenced, pen test <12 months, breach notification SLA
+
+### SEC regulatory implications
+For each implication cite the specific rule AND the document text that triggered it.
+
+### Overall risk rating
+Red / Amber / Green — with one-sentence justification citing specific document evidence
+
+### Required follow-up actions
+Numbered list with: (1) what is needed, (2) why it matters, (3) suggested deadline`);
+    G.aiOutputs['doc'] = r;
+    document.getElementById('doc-ai-out').textContent = r;
+    renderView('documents'); // refresh to show copy button
+  }catch(e){ document.getElementById('doc-ai-out').textContent = 'Error: '+e.message; }
+}
+
+async function genReport(){
+  const mode = G.reportMode || 'single';
+  const rt  = document.getElementById('sc-rt')?.value || 'Full due diligence report';
+  const reg = document.getElementById('sc-reg')?.value || 'All applicable';
+  const ctx = document.getElementById('sc-ctx')?.value || '';
+  setLoading('sc-ai-out');
+
+  try{
+    let prompt = '';
+    if(mode === 'portfolio'){
+      const client = document.getElementById('sc-client')?.value || '';
+      G.reportClient = client;
+      const vendorSummaries = G.vendors.slice(0,20).map(v=>
+        `• ${v.name} (${v.category||'?'}) — Tier: ${v.risk_tier||'Unscored'}, Score: ${v.risk_score||'?'}/100, Materials: ${v.materials_received||'?'}, DD: ${v.dd_status||'?'}`
+      ).join('\n');
+      prompt = `Generate a portfolio-level ${rt} for Pine Advisor Solutions VDD ${G.activeCycle?.year}.
+${client?'Client: '+client:''}
+Regulatory framework: ${reg}
+${ctx?'Additional context: '+ctx:''}
+
+Vendors in scope (${G.vendors.length} total):
+${vendorSummaries}
+${G.vendors.length>20?`... and ${G.vendors.length-20} more vendors`:''}
+
+Format as formal Pine Advisor Solutions portfolio compliance report dated ${new Date().toLocaleDateString()}:
+1) HEADER: "VDD Portfolio Review — ${G.activeCycle?.year}" | Client: ${client||'[Client Name]'} | Prepared by Pine Advisor Solutions
+2) Executive summary — overall portfolio risk posture
+3) Risk tier distribution summary (how many Critical / High / Medium / Low)
+4) Top concerns and highest-risk vendors requiring attention
+5) Vendors with outstanding materials or overdue reviews
+6) Regulatory compliance summary — SEC obligations applicable across the portfolio
+7) Portfolio-level recommendations
+8) Individual vendor snapshots — for each vendor: name, category, tier, key finding (1-2 sentences)
+9) Conclusion and next steps
+10) Attestation section`;
+    } else {
+      const ven = document.getElementById('sc-v')?.value;
+      if(!ven){ alert('Select a vendor.'); return; }
+      const v = G.vendors.find(x=>x.name===ven)||{};
+      const rs = getRuleset(v.category||'Other');
+      const checkedContent = G.selectedDocContent || '';
+      const pastedContent = G.reportDocContent || document.getElementById('sc-doc-content')?.value || '';
+      const docContent = [checkedContent, pastedContent].filter(Boolean).join('\n\n---\n\n');
+      // Pull Q answers — from memory if current vendor, otherwise from DB
+      let qAnswersForReport = {};
+      if(ven === G.qVendor && Object.keys(G.qAnswers||{}).length) {
+        qAnswersForReport = G.qAnswers;
+      } else {
+        const v2obj = G.vendors.find(x=>x.name===ven);
+        if(v2obj) {
+          const {data:qdata} = await sb.from('vendor_questionnaire_responses')
+            .select('responses').eq('vendor_id',v2obj.id).eq('cycle_id',G.activeCycle?.id).single();
+          qAnswersForReport = qdata?.responses?.answers || {};
+        }
+      }
+      const qText = Object.keys(qAnswersForReport).length ?
+        'Questionnaire responses (' + Object.keys(qAnswersForReport).length + ' of 18 answered):\n' +
+        Object.entries(qAnswersForReport).map(([k,v3])=>`  ${k}: ${v3}`).join('\n') : '';
+      const priorDocAnalysis = G.aiOutputs['doc'] ? 'Prior document analysis findings:\n' + G.aiOutputs['doc'].substring(0,1500) : '';
+
+      // Build evidence inventory for the AI
+      const evidenceSection = [
+        docContent ? `=== VENDOR-PROVIDED MATERIALS (PRIMARY EVIDENCE) ===\n${docContent.substring(0,4000)}` : '=== VENDOR-PROVIDED MATERIALS ===\nNone provided — vendor has not submitted RFI or supporting documents.',
+        qText || '=== QUESTIONNAIRE ===\nNot completed.',
+        priorDocAnalysis,
+        v.notes ? `=== REVIEWER NOTES ===\n${v.notes}` : '',
+        ctx ? `=== ADDITIONAL REVIEWER CONTEXT ===\n${ctx}` : '',
+      ].filter(Boolean).join('\n\n');
+
+      // Document inventory list for the report header
+      const docsReviewed = [
+        docContent ? 'Vendor-provided RFI / supporting materials (pasted, ' + docContent.length + ' characters)' : null,
+        Object.keys(G.qAnswers||{}).length ? 'Pine VDD questionnaire (' + Object.keys(G.qAnswers).length + ' responses)' : null,
+        G.aiOutputs['doc'] ? 'Document review analysis (generated in Document Review tab)' : null,
+        v.notes ? 'Reviewer notes' : null,
+      ].filter(Boolean);
+
+      prompt = `You are a compliance analyst at Pine Advisor Solutions preparing a formal ${rt} for an SEC-registered investment adviser client.
+
+VENDOR UNDER REVIEW: ${ven}
+Category: ${v.category||'Unknown'} | Regulatory framework: ${reg}
+Materials received status: ${v.materials_received||'Unknown'} | DD status: ${v.dd_status||'Unknown'}
+Current risk tier: ${v.risk_tier||'Unscored'} | Risk score: ${v.risk_score||'Not yet scored'}/100
+Contact: ${v.contact_name||'Unknown'} (${v.contact_email||'Unknown'})
+Services provided: ${v.vendor_services||'Unknown'}
+
+DOCUMENTS REVIEWED IN THIS REPORT:
+${docsReviewed.length ? docsReviewed.map((d,i)=>(i+1)+'. '+d).join('\n') : '1. No materials provided by vendor'}
+
+PINE SCORING MATRIX WEIGHTS FOR "${v.category||'Other'}" CATEGORY:
+- Compliance & Legal: ${rs.compliance_legal}% — Review: regulatory filings, legal attestations, complaint history, Code of Ethics, whistleblower policy
+- Operational Risk & Controls: ${rs.operational_risk}% — Review: SOC 1/2 reports, SSAE-18, audit opinions, internal control disclosures
+- Information Security: ${rs.information_security}% — Review: cybersecurity policy, pen test reports, breach history, MFA, patching, cyber insurance
+- Privacy & Access Control: ${rs.privacy_access}% — Review: data handling, access logs, remote MFA, AI governance, subprocessor agreements
+- Third-Party Oversight: ${rs.third_party_oversight}% — Review: vendor management program, subcontractor list, fourth-party controls
+- Documentation & Transparency: ${rs.documentation}% — Review: RFI completeness, attachment quality, responsiveness
+
+SCORING GUIDANCE:
+- Score each domain 1–5 where: 1=Unacceptable (no evidence), 2=Poor (minimal/inadequate evidence), 3=Adequate (meets basic requirements), 4=Good (exceeds requirements), 5=Excellent (best practice)
+- If materials ARE provided, score based on what they demonstrate. Quote specific language from the materials.
+- If materials are NOT provided for a domain, score 1 and note absence — do NOT invent findings.
+- Pass threshold = 3/5 or higher. Fail = below 3/5.
+
+${evidenceSection}
+
+Generate the report in this exact structure:
+
+### PINE ADVISOR SOLUTIONS — VENDOR DUE DILIGENCE REPORT
+Vendor: ${ven} | Date: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} | Report type: ${rt}
+Prepared by: Pine Advisor Solutions VDD Program | Cycle: ${G.activeCycle?.year}
+
+### Documents reviewed
+[List each document reviewed with source — be explicit about what was and was not provided]
+
+### Executive summary
+[2-3 sentences: overall risk posture, key findings, recommended action]
+
+### Vendor overview
+[Services, client exposure, why this vendor is in scope for VDD]
+
+### Risk findings by domain
+For each of the 6 domains use this exact format:
+**[Domain name] — Weight: X% — Score: X/5 — [PASS ✓ / CONCERN ⚠ / FAIL ✗]**
+Evidence: "[exact quoted text from the provided materials]" *(document name, section/page if identifiable)*
+Finding: [What this evidence demonstrates or fails to demonstrate]
+Regulatory citation: [Specific rule with section number, e.g. Reg S-P §248.30(b)(1)]
+To score higher: [Specific document or attestation the vendor must provide]
+
+IMPORTANT: If you cannot find supporting text in the provided materials for a domain, state:
+Evidence: "Not found in provided materials — vendor has not addressed this area"
+Do NOT invent or assume evidence that is not present in the materials.
+
+### Composite risk score
+Show calculation: (score × weight) for each domain, sum to get final score
+Final tier: [Critical/High/Medium/Low] — [score]/100
+
+### Material findings and exceptions
+[Only list items that are genuinely missing or deficient based on the materials reviewed. If the vendor provided a policy, acknowledge it — do not list it as missing.]
+
+### Required remediation actions
+[Specific, actionable items with suggested deadlines. Must be based on actual gaps identified above.]
+
+### Regulatory compliance summary
+[Specific SEC rules implicated and whether vendor is compliant based on evidence]
+
+### Conclusion and next review date
+[Clear recommendation: approve, conditional approval, or escalate]
+
+### Attestation
+Prepared by: Pine Advisor Solutions | Date: ${new Date().toLocaleDateString()}
+Reviewer: ${G.profile?.full_name||'Pine Advisor Solutions'}`;
+    }
+
+    const r = await callClaude(prompt);
+    G.aiOutputs['report'] = r;
+    document.getElementById('sc-ai-out').textContent = r;
+    renderView('scorecard');
+  }catch(e){ document.getElementById('sc-ai-out').textContent = 'Error: '+e.message; }
+}
+
+async function genDetailAI(id){
+  const v=G.vendors.find(x=>x.id===id);if(!v)return;
+  setLoading('detail-ai-out');
+  try{
+    const r=await callClaude(`Pine Advisor Solutions VDD ${G.activeCycle?.year} — vendor risk assessment.
+Vendor: ${v.name} | Category: ${v.category} | Services: ${v.vendor_services||'?'}
+Contact: ${v.contact_name||'?'} (${v.contact_email||'?'}) | Materials: ${v.materials_received||'?'} | DD: ${v.dd_status||'?'}
+Risk tier: ${v.risk_tier||'Unscored'} | Score: ${v.risk_score||'?'}/100 | Notes: ${v.notes||'none'}
+Pine matrix: Compliance & Legal 20%, Operational Risk 20%, Information Security 25%, Privacy & Access 20%, Third-Party Oversight 10%, Documentation 5%.
+Provide: 1) Risk summary 2) Key concerns with specific regulatory implications (cite exact rules) 3) Recommended tier 4) Top 3 remediation steps with specific actions 5) Review recommendation`);
+    G.aiOutputs['detail-'+id]=r;document.getElementById('detail-ai-out').textContent=r;
+  }catch(e){document.getElementById('detail-ai-out').textContent='Error: '+e.message;}
+}
+
+function copyAI(){const el=document.getElementById('sc-ai-out');if(el)navigator.clipboard.writeText(el.textContent).then(()=>toast('Copied to clipboard'));}
+
+async function callClaude(prompt, retries=3){
+  for(let attempt=1; attempt<=retries; attempt++){
+    try{
+      const resp=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'You are an expert compliance analyst for Pine Advisor Solutions, an SEC RIA compliance consulting firm. Deep expertise in Reg S-P §248.30, SEC Cybersecurity Risk Management Rule (Dec 2023), IA Act §206(4), FINRA Rule 4370, SOC 2. Responses are professional, precise, audit-ready, always cite specific regulations and specific evidence from the data provided.',messages:[{role:'user',content:prompt}]})});
+      const d=await resp.json();
+      if(d.error){
+        if((d.error.type==='overloaded_error'||resp.status===529||resp.status===529)&&attempt<retries){
+          const wait=attempt*3000;
+          console.log('[VG] API overloaded, retrying in '+wait+'ms (attempt '+attempt+'/'+retries+')');
+          await new Promise(r=>setTimeout(r,wait));
+          continue;
+        }
+        throw new Error(d.error.message||'API error');
+      }
+      return d.content.map(c=>c.text||'').join('');
+    }catch(e){
+      if(attempt===retries) throw e;
+      await new Promise(r=>setTimeout(r,attempt*2000));
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+let _mouseDownTarget = null;
+document.addEventListener('mousedown', e => { _mouseDownTarget = e.target; });
+document.addEventListener('click', e => {
+  ['vendor-modal','delete-modal','cycle-modal','import-modal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && e.target === el && _mouseDownTarget === el) closeModal(id);
+  });
+});
+
+function setLoading(id){const el=document.getElementById(id);if(el)el.innerHTML='<div class="loading"><div class="dots"><span>●</span><span>●</span><span>●</span></div>&nbsp; Claude is analyzing...</div>';}
+
+function toast(msg,type='green'){
+  const t=document.createElement('div');
+  const bg=type==='amber'?'var(--amber)':'var(--green)';
+  t.style.cssText=`position:fixed;top:20px;right:20px;background:${bg};color:#fff;padding:10px 18px;border-radius:var(--rs);font-size:13px;font-weight:500;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.15);transition:opacity .3s`;
+  t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300);},3000);
+}
+
+function tierBadge(tier){return tier?`<span class="badge ${tier==='Critical'?'b-r':tier==='High'?'b-a':tier==='Medium'?'b-b':'b-g'}">${tier}</span>`:'<span class="badge b-gr">Unscored</span>';}
+function statusBadge(s){if(!s)return '';const m={pending:'b-gr',in_progress:'b-b',completed:'b-g',blocked:'b-r'};return `<span class="badge ${m[s]||'b-gr'}">${s.replace('_',' ')}</span>`;}
+
+async function deactivateUser(userId, name) {
+  if(!confirm(`Deactivate ${name}? They will no longer be able to sign in.`)) return;
+  await sb.from('profiles').update({active: false}).eq('id', userId);
+  await logAudit(`deactivated user ${name}`, 'profiles', userId);
+  await loadUsers();
+  renderView('admin');
+  toast(`${name} deactivated`);
+}
+
+async function reactivateUser(userId, name) {
+  await sb.from('profiles').update({active: true}).eq('id', userId);
+  await logAudit(`reactivated user ${name}`, 'profiles', userId);
+  await loadUsers();
+  renderView('admin');
+  toast(`${name} reactivated`);
+}
+
+async function doSignout(){
+  _booted = false;
+  delCookie();
+  // Clear all supabase storage immediately
+  Object.keys(localStorage).forEach(k => { try{localStorage.removeItem(k);}catch(e){} });
+  // Don't wait for signOut - just reload
+  sb.auth.signOut({scope:'local'}).catch(()=>{});
+  setTimeout(()=>{ window.location.replace(window.location.pathname); }, 100);
+}
+
+async function logAudit(action,table='',recordId=''){
+  if(DEMO_MODE) return;
+  try{await sb.from('audit_log').insert({user_id:G.user?.id,user_email:G.user?.email,action,table_name:table||null,record_id:recordId||null});}catch(e){}
+}
+</script>
+</body>
+</html>
